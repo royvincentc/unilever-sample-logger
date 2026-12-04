@@ -86,35 +86,34 @@ ${description.trim()}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-black/60 z-[90]"
+            className="ul-backdrop fixed inset-0 z-[90]"
           />
         )}
         {isOpen && (
-          <div key="issue-modal-wrapper" className="fixed inset-0 flex items-center justify-center p-4 z-[100] pointer-events-none">
+          <div key="issue-modal-wrapper" className="ul-dialog-layer fixed inset-0 flex items-center justify-center z-[100] pointer-events-none">
             <motion.div
               ref={dialogRef}
               role="dialog" aria-modal="true" aria-label="Report an issue"
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              exit={{ opacity: 0, scale: 0.96, y: 20 }}
               transition={{ type: 'spring', duration: 0.4 }}
-              className="bg-[var(--bg-card-solid)] border border-[var(--border-subtle)]
-                         w-full max-w-md rounded-2xl shadow-2xl overflow-hidden
-                         pointer-events-auto"
+              className="ul-dialog w-full max-w-md pointer-events-auto"
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-hover)]/30">
+              <div className="ul-dialog__header">
                 <div>
-                  <h3 className="font-bold text-[var(--text-primary)] text-base flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-warning-500" />
+                  <h3 className="ul-dialog__title">
+                    <AlertTriangle className="w-5 h-5 text-[var(--warning)]" />
                     Report an Issue
                   </h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5">Let Roy know what broke</p>
                 </div>
                 <button
                   onClick={handleClose}
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+                  className="ul-dialog__close"
                   disabled={loading}
+                  aria-label="Close report an issue"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -125,7 +124,7 @@ ${description.trim()}
                 {/* Subject */}
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
-                    Subject <span className="text-danger-500">*</span>
+                    Subject <span className="text-[var(--critical)]">*</span>
                   </label>
                   <input
                     type="text"
@@ -158,7 +157,7 @@ ${description.trim()}
                 {/* Description */}
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
-                    Description <span className="text-danger-500">*</span>
+                    Description <span className="text-[var(--critical)]">*</span>
                   </label>
                   <textarea
                     required
@@ -185,12 +184,11 @@ ${description.trim()}
                 </div>
 
                 {/* Buttons */}
-                <div className="flex gap-3 pt-2">
+                <div className="ul-dialog__footer ul-dialog__footer--bleed">
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="flex-1 py-2.5 rounded-xl border border-[var(--border-color)] text-sm font-semibold
-                               text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-all cursor-pointer"
+                    className="ul-btn ul-btn--secondary"
                     disabled={loading}
                   >
                     Cancel
@@ -199,7 +197,7 @@ ${description.trim()}
                     type="submit"
                     variant="primary"
                     loading={loading}
-                    className="flex-1"
+                    className="ul-btn ul-btn--primary"
                   >
                     Send Report
                   </Button>

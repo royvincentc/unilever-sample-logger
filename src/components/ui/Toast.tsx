@@ -28,18 +28,11 @@ const icons = {
   warning: AlertTriangle,
 };
 
-const colors = {
-  success: 'border-l-success-500 bg-success-50 dark:bg-success-500/10',
-  error: 'border-l-danger-500 bg-danger-50 dark:bg-danger-500/10',
-  info: 'border-l-primary-500 bg-primary-50 dark:bg-primary-500/10',
-  warning: 'border-l-warning-500 bg-warning-50 dark:bg-warning-500/10',
-};
-
-const iconColors = {
-  success: 'text-success-500',
-  error: 'text-danger-500',
-  info: 'text-primary-500',
-  warning: 'text-warning-500',
+const tones = {
+  success: 'ul-toast--success',
+  error: 'ul-toast--critical',
+  info: 'ul-toast--info',
+  warning: 'ul-toast--warning',
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -65,25 +58,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="lab-toast-stack fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+      <div className="lab-toast-stack ul-toast-stack z-[100] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
           {toasts.map((toast) => {
             const Icon = icons[toast.type];
             return (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, x: 100, scale: 0.95 }}
+                initial={{ opacity: 0, x: 100, scale: 0.96 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 100, scale: 0.95 }}
+                exit={{ opacity: 0, x: 100, scale: 0.96 }}
                 transition={panelTransition}
                 role={toast.type === 'error' ? 'alert' : 'status'}
                 className={`
-                  lab-toast pointer-events-auto rounded-xl border-l-4 px-4 py-3
-                  shadow-lg flex items-start gap-3
-                  ${colors[toast.type]}
+                  lab-toast ul-toast ${tones[toast.type]} pointer-events-auto px-4 py-3
+                  flex items-start gap-3
                 `}
               >
-                {toast.type === 'success' ? <ScienceGraphic kind="success" animated /> : <Icon className={`w-5 h-5 flex-shrink-0 mt-0.5 ${iconColors[toast.type]}`} />}
+                {toast.type === 'success' ? <ScienceGraphic kind="success" animated /> : <Icon className="w-5 h-5 flex-shrink-0 mt-0.5" />}
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-[var(--text-primary)]">{toast.title}</p>
                   {toast.message && (
@@ -93,7 +85,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <button
                   aria-label="Dismiss notification"
                   onClick={() => dismiss(toast.id)}
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="ul-toast__dismiss"
                 >
                   <X className="w-4 h-4" />
                 </button>

@@ -135,9 +135,9 @@ export default function ComboBox({
 
   return (
     <div className="space-y-1.5" ref={containerRef}>
-      <label htmlFor={controlId} className="block text-sm font-medium text-[var(--text-secondary)]">
+      <label htmlFor={controlId} className="ul-label">
         {label}
-        {required && <span className="text-danger-500 ml-0.5">*</span>}
+        {required && <span className="ul-required">*</span>}
       </label>
 
       <div className="relative">
@@ -150,12 +150,8 @@ export default function ComboBox({
           onFocus={() => setOpen(true)}
           placeholder={placeholder}
           className={`
-            w-full flex items-center justify-between
-            bg-[var(--bg-input)] border border-[var(--border-color)]
-            rounded-xl px-4 py-3 text-left text-sm text-[var(--text-primary)]
-            transition-all duration-200 focus:outline-none
-            hover:border-[var(--color-primary-400)] placeholder:text-[var(--text-muted)]
-            ${open ? 'border-primary-500 ring-2 ring-primary-500/15' : ''}
+            ul-field w-full flex items-center justify-between text-left text-sm
+            ${open ? 'ul-field--open' : ''}
           `}
         />
         <button aria-label={`Show ${label} options`}
@@ -179,9 +175,7 @@ export default function ComboBox({
                 exit={{ opacity: 0, y: -8, scale: 0.96 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
                 style={menuStyle}
-                className="rounded-xl border border-[var(--border-color)]
-                           bg-[var(--bg-card-solid)] shadow-xl overflow-y-auto
-                           overscroll-contain"
+                className="ul-popover overflow-y-auto overscroll-contain"
                 onTouchMove={(e) => e.stopPropagation()}
               >
                 {filteredOptions.length > 0 ? (
@@ -191,10 +185,8 @@ export default function ComboBox({
                       type="button"
                       onClick={() => handleSelect(opt)}
                       className={`
-                        w-full flex items-center gap-2 px-4 py-2.5 text-sm text-left
-                        transition-colors duration-150 cursor-pointer
-                        hover:bg-[var(--bg-hover)]
-                        ${value === opt ? 'text-primary-500 font-medium bg-primary-50/50' : 'text-[var(--text-primary)]'}
+                        ul-option text-sm
+                        ${value === opt ? 'ul-option--selected font-medium' : ''}
                       `}
                     >
                       {value === opt && <Check className="w-4 h-4 flex-shrink-0" />}

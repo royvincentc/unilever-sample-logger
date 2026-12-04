@@ -8,10 +8,10 @@ export default function PersonnelSync() {
   return <div className="space-y-2 my-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)] cursor-pointer">
-        <input type="checkbox" role="switch" checked={autoSync} onChange={event => setAutoSync(event.target.checked)} />
+        <input type="checkbox" role="switch" className="ul-check" checked={autoSync} onChange={event => setAutoSync(event.target.checked)} />
         Sync personnel every 4 hours
       </label>
-      <button type="button" className="lab-button secondary" disabled={syncing || !online} aria-busy={syncing} onClick={() => { void syncPersonnel().catch(() => {}); }}>
+      <button type="button" className="ul-btn ul-btn--secondary" disabled={syncing || !online} aria-busy={syncing} onClick={() => { void syncPersonnel().catch(() => {}); }}>
         <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />{syncing ? 'Syncing personnel…' : 'Sync personnel'}
       </button>
     </div>

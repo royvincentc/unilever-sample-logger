@@ -25,9 +25,9 @@ export default function TextInput({
   const inputId = id || generatedId;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={inputId} className="block text-sm font-medium text-[var(--text-secondary)]">
+      <label htmlFor={inputId} className="ul-label">
         {label}
-        {required && <span className="text-danger-500 ml-0.5">*</span>}
+        {required && <span className="ul-required">*</span>}
       </label>
       <input
         id={inputId}
@@ -36,7 +36,7 @@ export default function TextInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full"
+        className="ul-field w-full"
       />
     </div>
   );

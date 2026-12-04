@@ -1,0 +1,184 @@
+@layer controls {
+  /* Fields. Typed inputs, selects and textareas keep the legacy rule's properties (it sits in the
+     legacy layer); .ul-field triggers only get the surface, so their own padding utilities still apply. */
+  :is(input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea) { padding: 12px 16px; font-size: 15px; }
+  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea) {
+    min-height: 44px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    color: var(--text-1);
+    border-radius: var(--radius-control);
+    font-family: var(--font-sans);
+    padding-inline: 14px;
+    gap: 10px;
+    transition: border-color var(--dur-fast) ease-out, box-shadow var(--dur-fast) ease-out;
+  }
+  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea)::placeholder { color: var(--text-3); opacity: 1; }
+  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea):hover { border-color: rgba(238, 240, 255, 0.55); }
+  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea):is(:focus, .ul-field--open) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.28);
+    outline: none;
+  }
+  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea)[aria-invalid="true"] { border-color: var(--critical); }
+  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea):disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .ul-label { display: block; font-size: 13px; font-weight: 550; color: var(--text-2); }
+  .ul-required { color: var(--critical); margin-left: 2px; }
+
+  /* Buttons. Size comes from the size utilities; this layer sets shape, colour and motion. */
+  .ul-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    min-height: 40px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out, scale var(--dur-press) var(--ease-out);
+  }
+  .ul-btn:focus-visible,
+  .lab-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ul-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .ul-btn:not(:disabled):active { scale: 0.97; }
+  .ul-btn--primary,
+  .lab-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: none; }
+  .ul-btn--primary:hover,
+  .lab-button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .ul-btn--secondary,
+  .lab-button.secondary { background: var(--surface-2); border-color: var(--line-strong); color: var(--text-1); box-shadow: none; }
+  .ul-btn--secondary:hover,
+  .lab-button.secondary:hover { background: var(--surface-3); }
+  .ul-btn--ghost { background: transparent; color: var(--text-2); }
+  .ul-btn--ghost:hover { background: var(--surface-2); color: var(--text-1); }
+  .ul-btn--danger { background: transparent; border-color: var(--critical); color: var(--critical); }
+  .ul-btn--danger:hover { background: var(--critical-bg); }
+  .lab-button { border-radius: var(--radius-control); min-height: 40px; }
+  .lab-button:hover { translate: none; }
+  @media (pointer: coarse) {
+    .ul-btn, .lab-button { min-height: 44px; }
+  }
+
+  /* Choice chips (RadioGroup, MultiSelectGroup). Checked state comes from aria-pressed. */
+  .ul-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    color: var(--text-1);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out, scale var(--dur-press) var(--ease-out);
+  }
+  .ul-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ul-chip:hover { border-color: rgba(238, 240, 255, 0.55); }
+  .ul-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .ul-chip:not(:disabled):active { scale: 0.97; }
+
+  /* Icon buttons (Pagination, calendar arrows). */
+  .ul-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out, scale var(--dur-press) var(--ease-out);
+  }
+  .ul-icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ul-icon-btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text-1); }
+  .ul-icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .ul-icon-btn:not(:disabled):active { scale: 0.97; }
+
+  /* Popover surfaces and their options. */
+  .ul-popover {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 18px 40px -12px #000c;
+    color: var(--text-1);
+  }
+  .ul-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-1);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease-out;
+  }
+  .ul-option:hover,
+  .ul-option:focus-visible { background: var(--surface-3); outline: none; }
+  .ul-option--selected { background: var(--accent-soft); }
+  .ul-option--selected > svg { color: var(--accent-hover); }
+
+  /* Check boxes inside options. Selected option rows colour them through the parent. */
+  .ul-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 5px;
+    color: var(--accent-ink);
+    transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out;
+  }
+  .ul-check--on,
+  .ul-option--selected .ul-check { background: var(--accent); border-color: var(--accent); }
+  .ul-check--mixed { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
+
+  /* Calendar days, years, time segments. */
+  .ul-cell {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-1);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out, scale var(--dur-press) var(--ease-out);
+  }
+  .ul-cell:not(.ul-cell--selected):hover:not(:disabled) { background: var(--surface-3); }
+  .ul-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ul-cell--selected { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .ul-cell--today { box-shadow: inset 0 0 0 1.5px var(--ice); }
+  .ul-cell--muted { color: var(--text-3); }
+  .ul-cell:disabled { cursor: default; }
+  .ul-cell:not(:disabled):active { scale: 0.97; }
+
+  /* Collapsible groups. */
+  .ul-group { border: 1px solid var(--line); border-radius: 14px; background: var(--surface-1); overflow: hidden; }
+  .ul-group__head { border-bottom: 1px solid var(--line); }
+  .ul-group__count { color: var(--accent-hover); font-weight: 400; }
+
+  /* Pagination density. */
+  .ul-pagination .ul-field {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .ul-pagination .ul-pager-input { width: 56px; text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.ul-btn, .ul-chip, .ul-icon-btn, .ul-cell, .ul-option, .ul-check, .lab-button) {
+      transition: none !important;
+      scale: none !important;
+      translate: none !important;
+    }
+    .ul-popover { transform: none !important; }
+  }
+}

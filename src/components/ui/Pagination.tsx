@@ -62,9 +62,9 @@ export default function Pagination({
   const endRow = Math.min(currentPage * rowsPerPage, totalRows);
 
   return (
-    <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-xs select-none shrink-0">
+    <div className="ul-pagination flex items-center justify-between px-4 py-2.5 border-t border-[var(--line)] bg-[var(--surface-1)] text-xs select-none shrink-0">
       {/* Left: showing range */}
-      <span className="text-[var(--text-muted)] font-medium hidden sm:inline">
+      <span className="text-[var(--text-3)] font-medium hidden sm:inline">
         Showing {totalRows > 0 ? startRow.toLocaleString() : 0}–{endRow.toLocaleString()} of {totalRows.toLocaleString()}
       </span>
 
@@ -73,13 +73,13 @@ export default function Pagination({
         <button
           onClick={goToPrev}
           disabled={currentPage <= 1}
-          className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="ul-icon-btn"
           aria-label="Previous page"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
 
-        <div className="flex items-center gap-1.5 text-[var(--text-secondary)] font-medium">
+        <div className="flex items-center gap-1.5 text-[var(--text-2)] font-medium">
           <span>Page</span>
           <input
             type="text"
@@ -87,7 +87,7 @@ export default function Pagination({
             onChange={handlePageInputChange}
             onKeyDown={handlePageInputSubmit}
             onBlur={handlePageInputBlur}
-            className="w-12 text-center bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-lg py-1 px-1.5 text-xs text-[var(--text-primary)] font-bold focus:outline-none focus:border-primary-500 transition-colors"
+            className="ul-field ul-pager-input font-bold"
             aria-label="Page number"
           />
           <span>of {totalPages.toLocaleString()}</span>
@@ -96,7 +96,7 @@ export default function Pagination({
         <button
           onClick={goToNext}
           disabled={currentPage >= totalPages}
-          className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--text-muted)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="ul-icon-btn"
           aria-label="Next page"
         >
           <ChevronRight className="w-3.5 h-3.5" />
@@ -108,7 +108,7 @@ export default function Pagination({
         <select
           value={rowsPerPage}
           onChange={(e) => onRowsPerPageChange(Number(e.target.value))}
-          className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-lg py-1 px-2 text-xs text-[var(--text-primary)] font-bold focus:outline-none focus:border-primary-500 transition-colors cursor-pointer"
+          className="ul-field font-bold cursor-pointer"
           aria-label="Rows per page"
         >
           {ROWS_PER_PAGE_OPTIONS.map(opt => (
@@ -116,7 +116,7 @@ export default function Pagination({
           ))}
         </select>
 
-        <span className="text-[var(--text-muted)] font-medium">
+        <span className="text-[var(--text-3)] font-medium">
           {totalRows.toLocaleString()} records
         </span>
       </div>
