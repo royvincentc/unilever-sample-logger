@@ -6,6 +6,8 @@
 @import "./styles/controls.css";
 @import "./styles/overlays.css";
 @import "./styles/shell.css";
+@import "./styles/scene.css";
+@import "./styles/glyph.css";
 
 /* ===== CUSTOM THEME TOKENS ===== */
 @theme {

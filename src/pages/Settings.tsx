@@ -17,9 +17,11 @@ import { clearHistory, clearQueue, importHistoryBatch } from '../utils/db';
 import { SPREADSHEETS } from '../data/constants';
 import { getSheetTabName } from '../utils/sheetMapping';
 import { useTheme } from '../hooks/useTheme';
+import { useWorkspaceMotion } from '../motion';
 
 export default function Settings({ onLogout }: { onLogout?: () => void }) {
   const { theme, setTheme } = useTheme();
+  const { enabled: motionEnabled, setMotion } = useWorkspaceMotion();
   const [settings, setSettings] = useState(getSettings());
   const [isLocked, setIsLocked] = useState(true);
   const [catalogOpened, setCatalogOpened] = useState(false);
@@ -205,6 +207,25 @@ export default function Settings({ onLogout }: { onLogout?: () => void }) {
 
           {/* Personnel Editor */}
           <PersonnelEditor />
+
+          {/* Motion preference: a single row, system reduced-motion still wins */}
+          <div className="glass rounded-2xl border border-[var(--border-subtle)] overflow-hidden">
+            <div className="p-6 flex items-center justify-between gap-6">
+              <div className="min-w-0">
+                <span id="interface-motion-label" className="block text-sm font-bold text-[var(--text-primary)]">Interface motion</span>
+                <p id="interface-motion-help" className="text-xs text-[var(--text-muted)] mt-1">Animated route icons, login scene and transitions. Your system's reduced-motion setting always wins.</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={motionEnabled}
+                aria-labelledby="interface-motion-label"
+                aria-describedby="interface-motion-help"
+                onClick={() => setMotion(!motionEnabled)}
+                className="motion-switch"
+              />
+            </div>
+          </div>
 
           {/* Account Section */}
           <div className="glass rounded-2xl border border-[var(--border-subtle)] overflow-hidden">

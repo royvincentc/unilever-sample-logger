@@ -1,0 +1,49 @@
+/* Route glyphs (top bar) and the Settings motion switch. Loops run only under `.is-live`; otherwise the resting pose shows. */
+@layer shell {
+  .motion-glyph { display: block; flex: none; width: 24px; height: 24px; overflow: visible; color: var(--accent-hover); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .motion-glyph .mg-ice { stroke: var(--ice); }
+  .motion-glyph .mg-dot { fill: currentColor; stroke: none; }
+  .motion-glyph .mg-dot.mg-ice { fill: var(--ice); }
+  .motion-glyph .mg-ice-fill { fill: var(--ice); stroke: none; }
+  .motion-glyph .mg-band { fill: var(--ice); fill-opacity: .22; stroke: none; }
+  .motion-glyph .mg-line, .motion-glyph .mg-stroke { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+  .motion-glyph.is-live .mg-orbit, .motion-glyph.is-live .mg-sweep, .motion-glyph.is-live .mg-gear {
+    transform-box: view-box; transform-origin: 12px 12px; animation: mg-spin 4s linear infinite;
+  }
+  .motion-glyph.is-live .mg-gear { animation: mg-gear 4.8s ease-in-out infinite; }
+  .motion-glyph.is-live .mg-dot { transform-box: fill-box; transform-origin: center; animation: mg-pop 3.2s ease-in-out var(--d, 0s) infinite alternate; }
+  .motion-glyph.is-live .mg-drop { animation: mg-drop 2.4s ease-in infinite; }
+  .motion-glyph.is-live .mg-ring { transform-box: fill-box; transform-origin: center; animation: mg-breathe 3.2s ease-in-out infinite alternate; }
+  .motion-glyph.is-live .mg-cell { animation: mg-fill 2.8s ease-in-out infinite alternate; }
+  .motion-glyph.is-live .mg-scan { animation: mg-scan 3s ease-in-out infinite alternate; }
+  .motion-glyph.is-live .mg-page { transform-box: fill-box; transform-origin: 0% 50%; animation: mg-turn 3.6s ease-in-out infinite alternate; }
+  .motion-glyph.is-live .mg-line, .motion-glyph.is-live .mg-stroke { animation: mg-write 3.6s ease-in-out var(--d, 0s) infinite alternate; }
+  .motion-glyph.is-live .mg-card-a { animation: mg-swap-a 2.8s ease-in-out infinite alternate; }
+  .motion-glyph.is-live .mg-card-b { animation: mg-swap-b 2.8s ease-in-out infinite alternate; }
+
+  @keyframes mg-spin { to { transform: rotate(360deg); } }
+  /* 8 teeth: a 45 degree turn lands on an identical outline, so the loop is seamless. */
+  @keyframes mg-gear { 0%, 35% { transform: rotate(0deg); } 65%, 100% { transform: rotate(45deg); } }
+  @keyframes mg-pop { from { transform: scale(.55); } to { transform: scale(1); } }
+  @keyframes mg-drop { 0% { opacity: 0; transform: translateY(-3px); } 25% { opacity: 1; } 85%, 100% { opacity: 0; transform: translateY(3px); } }
+  @keyframes mg-breathe { from { transform: scale(.96); } to { transform: scale(1); } }
+  @keyframes mg-fill { from { opacity: .2; } to { opacity: 1; } }
+  @keyframes mg-scan { from { transform: translateY(0); } to { transform: translateY(4.5px); } }
+  @keyframes mg-turn { from { transform: scaleX(1); } to { transform: scaleX(.15); } }
+  @keyframes mg-write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes mg-swap-a { from { transform: translateY(0); } to { transform: translateY(3px); } }
+  @keyframes mg-swap-b { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+  /* Settings switch: 40x24 track, surface-3 off, accent on. */
+  .motion-switch { position: relative; flex: none; width: 40px; height: 24px; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-3); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+  .motion-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-1); transition: transform var(--dur-base) var(--ease-out); }
+  .motion-switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+  .motion-switch[aria-checked="true"]::after { transform: translateX(16px); }
+  .motion-switch:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motion-glyph.is-live * { animation: none !important; }
+    .motion-switch, .motion-switch::after { transition: none; }
+  }
+}

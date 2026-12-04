@@ -25,6 +25,7 @@ import Logbook from './pages/Logbook';
 import Calendar from './pages/Calendar';
 import Kanban from './pages/Kanban';
 import Whiteboard from './pages/Whiteboard';
+import { useWorkspaceMotion } from './motion';
 
 interface AppContentProps {
   authenticated: boolean;
@@ -125,6 +126,7 @@ function AppContent({
 
 export default function App() {
   const { theme, setTheme } = useTheme();
+  const { enabled: motionEnabled } = useWorkspaceMotion();
   const { authenticated, login, pinLogin, googleLogin, logout } = useAuth();
   const [queueCount, setQueueCount] = useState(0);
   const [firebaseReady, setFirebaseReady] = useState(false);
@@ -170,7 +172,7 @@ export default function App() {
   }, [authenticated, refreshQueueCount]);
 
   return (
-    <MotionConfig reducedMotion="user"><ToastProvider>
+    <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}><ToastProvider>
       <BrowserRouter>
         <AppContent
           authenticated={authenticated}
