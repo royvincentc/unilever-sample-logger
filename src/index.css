@@ -3,6 +3,7 @@
 @import "./design/precision-lab.css" layer(legacy);
 @import "./styles/tokens.css";
 @import "./styles/base.css";
+@import "./styles/shell.css";
 
 /* ===== CUSTOM THEME TOKENS ===== */
 @theme {

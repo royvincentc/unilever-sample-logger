@@ -36,7 +36,7 @@ test.describe('desktop', () => {
     await dashboard(page);
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav.getByRole('link')).toHaveCount(12);
-    await expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     await nav.getByRole('link', { name: 'History' }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expect(nav.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
