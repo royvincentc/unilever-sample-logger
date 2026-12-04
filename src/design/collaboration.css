@@ -1,3 +1,4 @@
+@layer legacy {
 .collab-page { padding:24px 32px; max-width:1800px; margin:auto; }
 .collab-page h1 { font-size:28px; font-weight:650; letter-spacing:-.02em; line-height:1.25; }
 .collab-page h2 { font-size:17px; font-weight:650; }
@@ -71,3 +72,4 @@
 @media(max-width:1100px) { .kanban-workspace.with-inspector { grid-template-columns:minmax(0,1fr) 260px; }.collab-toolbar { flex-direction:column; gap:16px; } }
 @media(max-width:700px) { .collab-page { padding:20px 16px; }.collab-page h1 {font-size:24px;}.kanban-column {flex-basis:280px;}.kanban-workspace.with-inspector {grid-template-columns:minmax(0,1fr);}.note-inspector {order:-1;}.kanban-controls label {width:100%;flex-wrap:wrap;}.collab-create>div {flex-direction:column;}.collab-create input {min-width:0;width:100%;}.canvas-frame {height:75vh;}.canvas-actions button {font-size:12px;padding:6px;}.collab-status {gap:10px 16px;} }
 @media(prefers-reduced-motion:reduce) { .collab-page *, .collab-page *::before, .collab-page *::after { transition-duration:0s!important; animation:none!important; scroll-behavior:auto!important; } }
+}

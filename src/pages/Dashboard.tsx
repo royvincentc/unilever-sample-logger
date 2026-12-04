@@ -19,8 +19,8 @@ import { item, motionTiming, panelTransition, reveal, revealGroup, spring, stagg
 import type { HistoryEntry } from '../types';
 
 interface DashboardProps {
-  theme: 'light' | 'dark' | 'system';
-  onSetTheme: (theme: 'light' | 'dark' | 'system') => void;
+  theme?: 'light' | 'dark' | 'system';
+  onSetTheme?: (theme: 'light' | 'dark' | 'system') => void;
   queueCount: number;
 }
 const samples = [

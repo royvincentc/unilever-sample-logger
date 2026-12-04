@@ -1,4 +1,8 @@
+@layer theme, base, components, utilities, legacy, tokens, foundation, controls, shell, routes;
 @import "tailwindcss";
+@import "./design/precision-lab.css" layer(legacy);
+@import "./styles/tokens.css";
+@import "./styles/base.css";
 
 /* ===== CUSTOM THEME TOKENS ===== */
 @theme {
@@ -44,12 +48,13 @@
   --color-surface-900: #0b0f1e; /* Rich Dark */
   --color-surface-950: #05070e; /* Void */
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Geist Variable', 'Segoe UI', sans-serif;
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.5rem;
 }
 
+@layer legacy {
 /* ===== ROOT VARIABLES FOR LIGHT/DARK ===== */
 :root {
   --bg-app: var(--color-surface-50);
@@ -269,4 +274,5 @@ textarea:focus {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: var(--color-surface-400);
   border-radius: 999px;
+}
 }

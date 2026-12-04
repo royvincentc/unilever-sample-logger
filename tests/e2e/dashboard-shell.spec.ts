@@ -10,7 +10,7 @@ const dashboard = async (page: Page) => {
 };
 
 test.describe('desktop', () => {
-  test('dashboard links, sync and theme keep working', async ({ page }) => {
+  test('dashboard links and sync keep working', async ({ page }) => {
     await dashboard(page);
     const metrics = page.getByRole('region', { name: 'Lab overview' }).getByRole('link');
     await expect(metrics).toHaveCount(4);
@@ -26,8 +26,6 @@ test.describe('desktop', () => {
     await page.getByRole('button', { name: 'Simulate online' }).click();
     await expect(sync).toBeEnabled();
 
-    await page.getByRole('button', { name: 'Use dark theme' }).click();
-    await expect(page.getByRole('button', { name: 'Use dark theme' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     await metrics.nth(1).click();

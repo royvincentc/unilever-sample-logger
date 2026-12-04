@@ -1,0 +1,48 @@
+@layer foundation {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-app);
+    color: var(--text-1);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  code,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background: rgba(155, 107, 255, 0.35);
+    color: var(--text-1);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.3);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface-3);
+  }
+
+  .pin-dot.filled {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .gradient-mesh {
+    background: var(--bg-app);
+  }
+}

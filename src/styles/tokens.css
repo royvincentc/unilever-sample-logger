@@ -1,0 +1,131 @@
+/* Nocturne Indigo tokens. Dark only. Legacy names are repainted here so older components pick up the new palette. */
+@layer tokens {
+  :root,
+  [data-theme] {
+    color-scheme: dark;
+
+    /* Brand */
+    --brand-abyss: #070a1c;
+    --brand-violet: #9b6bff;
+    --brand-ice: #6ef2ff;
+
+    /* Semantic */
+    --bg-app: var(--brand-abyss);
+    --surface-1: #0f1430;
+    --surface-2: #171d43;
+    --surface-3: #212858;
+    --accent: var(--brand-violet);
+    --accent-hover: #b291ff;
+    --accent-soft: #1d1840;
+    --ice: var(--brand-ice);
+    --accent-ink: #070a1c;
+    --text-1: #eef0ff;
+    --text-2: #b4b9dc;
+    --text-3: #8c92bd;
+    --line: rgba(238, 240, 255, 0.13);
+    --line-strong: rgba(238, 240, 255, 0.4);
+
+    /* Status */
+    --success: #6fd3b0;
+    --success-bg: rgba(111, 211, 176, 0.14);
+    --warning: #f2b84b;
+    --warning-bg: rgba(242, 184, 75, 0.14);
+    --critical: #ff6b5a;
+    --critical-bg: rgba(255, 107, 90, 0.14);
+    --info: #8db8e0;
+    --info-bg: rgba(141, 184, 224, 0.14);
+
+    /* Type */
+    --font-sans: 'Geist Variable', 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+    --font-display: 'Unbounded Variable', 'Geist Variable', sans-serif;
+
+    /* Shape */
+    --radius-control: 10px;
+    --radius-panel: 20px;
+    --radius-pill: 999px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-std: cubic-bezier(0.2, 0, 0, 1);
+    --dur-press: 100ms;
+    --dur-fast: 160ms;
+    --dur-base: 240ms;
+    --dur-enter: 340ms;
+    --dur-scene: 650ms;
+
+    /* Legacy names, repainted */
+    --bg-card: var(--surface-1);
+    --bg-card-solid: var(--surface-1);
+    --bg-sidebar: var(--surface-1);
+    --bg-surface: var(--surface-1);
+    --bg-input: var(--surface-2);
+    --bg-hover: var(--surface-3);
+    --bg-selected: var(--accent-soft);
+    --text-primary: var(--text-1);
+    --text-secondary: var(--text-2);
+    --text-muted: var(--text-3);
+    --border-color: var(--line-strong);
+    --border-subtle: var(--line);
+    --glass-border: 1px solid var(--line);
+    --shadow-sm: 0 1px 2px #0008;
+    --shadow-md: 0 4px 12px -2px #0008;
+    --shadow-lg: 0 10px 24px -8px #000a;
+    --shadow-xl: 0 20px 40px -12px #000c;
+    --shadow-card: 0 1px 2px #0006, 0 4px 14px -6px #0008;
+    --shadow-lift: 0 14px 32px -12px #000c;
+
+    /* Precision Lab names, repainted */
+    --lab-blue: var(--accent);
+    --lab-blue-soft: var(--accent-soft);
+    --lab-teal: var(--ice);
+    --lab-teal-soft: rgba(110, 242, 255, 0.12);
+    --lab-amber: var(--warning);
+    --lab-amber-soft: var(--warning-bg);
+    --lab-violet: var(--accent-hover);
+    --lab-violet-soft: var(--accent-soft);
+    --lab-hero: var(--surface-1);
+    --lab-hero-wash: rgba(155, 107, 255, 0.1);
+    --lab-edge: inset 0 1px 0 rgba(238, 240, 255, 0.06);
+
+    /* Tailwind scales (override @theme) */
+    --color-primary-50: #f3eeff;
+    --color-primary-100: #e6dcff;
+    --color-primary-200: #cfbcff;
+    --color-primary-300: #b291ff;
+    --color-primary-400: #a37dff;
+    --color-primary-500: #9b6bff;
+    --color-primary-600: #8452f5;
+    --color-primary-700: #6c3bd9;
+    --color-primary-800: #5530ad;
+    --color-primary-900: #3f2585;
+
+    --color-accent-400: #9cf6ff;
+    --color-accent-500: #6ef2ff;
+    --color-accent-600: #33d6ea;
+
+    --color-surface-50: #eef0ff;
+    --color-surface-100: #dde1f5;
+    --color-surface-200: #b4b9dc;
+    --color-surface-300: #8c92bd;
+    --color-surface-400: #6b7199;
+    --color-surface-500: #4b5178;
+    --color-surface-600: #2c3363;
+    --color-surface-700: #212858;
+    --color-surface-800: #171d43;
+    --color-surface-900: #0f1430;
+    --color-surface-950: #070a1c;
+
+    --color-success-400: #8ee0c4;
+    --color-success-500: #6fd3b0;
+    --color-success-600: #4fb894;
+
+    --color-warning-400: #f6cb78;
+    --color-warning-500: #f2b84b;
+    --color-warning-600: #d99a2b;
+
+    --color-danger-400: #ff8f82;
+    --color-danger-500: #ff6b5a;
+    --color-danger-600: #e5503f;
+  }
+}
