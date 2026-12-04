@@ -132,7 +132,7 @@ export default function Dashboard({ theme, onSetTheme, queueCount }: DashboardPr
   };
   return (
     <div className="lab-dashboard">
-      <Header theme={theme} onSetTheme={onSetTheme} title="Dashboard" />
+      <Header theme={theme} onSetTheme={onSetTheme} title="Home" />
       <PatchNotesModal />
       <motion.div className="lab-page" variants={stagger} initial="hidden" animate="show">
         <motion.section variants={revealGroup} className="lab-hero" onPointerEnter={e => track(e, true)} onPointerMove={track} onPointerLeave={() => { driftX.set(0); driftY.set(0); }}>

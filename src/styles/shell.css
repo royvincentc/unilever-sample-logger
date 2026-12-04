@@ -403,4 +403,6 @@
     .lab-bottom-nav > button,
     .topbar-primary { transition: none; }
   }
+  /* Drawer at phone height: drop the badge so Settings stays in view. */
+  @media (max-width: 1023px) { .lab-workspace-badge { display: none; } }
 }
