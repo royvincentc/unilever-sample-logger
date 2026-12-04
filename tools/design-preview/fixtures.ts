@@ -65,6 +65,7 @@ export const fetchHistoryFromSheet = async()=>{if(!navigator.onLine)throw Error(
 export const fetchLiveSheetData = async(tab:string)=>sheetRows(tab);
 export const fetchActiveIncubationsFromSheet = async()=>history.filter(r=>r.status!=='COMPLETED');
 export const fetchSheetSchema = async()=>headers;
+export const fetchMicRows = async():Promise<string[][]>=>[];
 export const fetchSheetControlNumbers = async(tab:string)=>sheetRows(tab).map(r=>r['CONTROL #']);
 export const analyseSheetForSubmission = async()=>({incompleteControlNumber:null,highestControlNumber:null});
 let counter=100;

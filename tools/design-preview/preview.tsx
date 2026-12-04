@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import { BrowserRouter,Routes,Route } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import '../../src/index.css';
-import '../../src/design/precision-lab.css';
 import Layout from '../../src/components/Layout/Layout';
 import RouteTransition from '../../src/components/Layout/RouteTransition';
 import Dashboard from '../../src/pages/Dashboard';

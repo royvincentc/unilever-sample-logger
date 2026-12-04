@@ -110,7 +110,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .lab-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 /* Hover and press use the standalone translate/scale properties, so they compose with Framer's inline transform. */
 .lab-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 10px 16px; min-height: 44px; font-size: 13px; font-weight: 600; transition: background 140ms, border-color 140ms, box-shadow 200ms, translate 200ms cubic-bezier(.22,1,.36,1), scale 140ms; text-decoration: none; }
-.lab-button.primary { color: #fff; background: var(--color-primary-500); border: 1px solid var(--color-primary-500); box-shadow: inset 0 1px 0 #ffffff26, 0 1px 2px #1d4fbf40; }
+.lab-button.primary { color: var(--accent-ink); background: var(--color-primary-500); border: 1px solid var(--color-primary-500); box-shadow: inset 0 1px 0 #ffffff26, 0 1px 2px #1d4fbf40; }
 .lab-button.primary:hover { background: var(--color-primary-600); border-color: var(--color-primary-600); }
 .lab-button.secondary { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: var(--shadow-card); }
 .lab-button.secondary:hover { background: var(--bg-hover); }
