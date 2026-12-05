@@ -200,9 +200,8 @@
   .ul-toast {
     --tone: var(--info);
     color: var(--tone);
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 9%, var(--surface-2));
+    border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
     border-radius: 14px;
     box-shadow: 0 18px 40px -18px #000e;
   }
