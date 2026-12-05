@@ -38,7 +38,8 @@
     z-index: 1;
     background: linear-gradient(90deg, rgb(10 6 20 / .92) 0%, rgb(10 6 20 / .6) 38%, transparent 70%);
   }
-  .lab-hero > :not(.lab-hero-scene) { position: relative; z-index: 1; }
+  .lab-hero > :not(.lab-hero-scene, .lab-connection) { position: relative; z-index: 1; }
+  .lab-hero > .lab-connection { z-index: 1; } /* stays absolutely placed at the banner foot */
   @media (max-width: 767px) {
     .lab-hero-scene::before { background: linear-gradient(180deg, rgb(10 6 20 / .55), rgb(10 6 20 / .85)); }
   }
