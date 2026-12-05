@@ -29,7 +29,19 @@
     mix-blend-mode: overlay;
   }
 
-  /* PixelField: a 2D canvas that sizes itself to its box. */
+  /* Home hero: the microscope loop fills the banner; a left scrim keeps the greeting readable. */
+  .lab-hero-scene { position: absolute; inset: 0; z-index: 0; height: auto; }
+  .lab-hero-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgb(10 6 20 / .92) 0%, rgb(10 6 20 / .6) 38%, transparent 70%);
+  }
+  .lab-hero > :not(.lab-hero-scene) { position: relative; z-index: 1; }
+  @media (max-width: 767px) {
+    .lab-hero-scene::before { background: linear-gradient(180deg, rgb(10 6 20 / .55), rgb(10 6 20 / .85)); }
+  }
 
   .login-page {
     position: relative;

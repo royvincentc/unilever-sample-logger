@@ -6,7 +6,7 @@ import {chromium} from '@playwright/test';
 
 const base=process.env.BASE_URL??'http://127.0.0.1:5173';
 const out=new URL('../public/media/',import.meta.url);
-const PERIOD=12,FPS=30,LIMIT=1.5*1024*1024;
+const PERIOD=36,FPS=24,LIMIT=1.5*1024*1024;
 
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:'msedge',headless:true,args:['--no-proxy-server']});
@@ -21,7 +21,7 @@ try{
     const record=async mimeType=>{
       const stream=canvas.captureStream(0);
       const [track]=stream.getVideoTracks();
-      const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:850_000});
+      const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:300_000});
       const chunks=[];
       recorder.ondataavailable=event=>event.data.size&&chunks.push(event.data);
       const stopped=new Promise(resolve=>recorder.onstop=resolve);
@@ -41,7 +41,7 @@ try{
     const pick=types=>types.find(type=>MediaRecorder.isTypeSupported(type));
     const webm=pick(['video/webm;codecs=vp9','video/webm']);
     const mp4=pick(['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4']);
-    render(0);
+    render(6); // poster: mid bacteria scene
     const poster=await toBase64(await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.82)));
     return {webm:webm&&{type:webm,data:await record(webm)},mp4:mp4&&{type:mp4,data:await record(mp4)},poster};
   },{PERIOD,FPS});
