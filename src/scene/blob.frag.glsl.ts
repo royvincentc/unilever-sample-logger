@@ -67,7 +67,10 @@ vec3 bacteria(vec2 uv,float t){
     } else if(kind<.5){ // spirillum: helical corkscrew
       float L=2.6; float ph=q.x*2.6-t*6.+fi;
       float y=.42*sin(ph), depth=cos(ph);
-      float d=abs(q.y-y)-.2*(.75+.25*depth); d=max(d,abs(q.x)-L);
+      // distance across the coil (not straight down), and a body that tapers to rounded tips instead of a flat cut
+      float slope=.42*2.6*cos(ph);
+      float taper=sqrt(clamp((L-abs(q.x))/.6,0.,1.));
+      float d=abs(q.y-y)/sqrt(1.+slope*slope)-.2*(.75+.25*depth)*taper; d=max(d,abs(q.x)-L); // bounded; the taper reaches zero width at the bound
       col=shade(col,d,.22,vec2(q.x/L,q.y),mix(VIOLET,MAGENTA,.5+.5*depth)*(.75+.25*depth),MINT,z);
     } else if(kind<.62){ // ciliated rod: beating hairs all round
       float L=1.4; float hx=clamp(q.x,-L*.5,L*.5); float d=length(vec2(q.x-hx,q.y))-.55;
