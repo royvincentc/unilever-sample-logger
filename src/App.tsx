@@ -9,7 +9,6 @@ import Layout from './components/Layout/Layout';
 import RouteTransition from './components/Layout/RouteTransition';
 import LoginPage from './components/auth/LoginPage';
 import { ToastProvider } from './components/ui/Toast';
-import { useTheme } from './hooks/useTheme';
 import { useAuth } from './hooks/useAuth';
 import { startPersonnelSync } from './hooks/usePersonnel';
 import { getQueueItems } from './utils/db';
@@ -25,6 +24,7 @@ import Logbook from './pages/Logbook';
 import Calendar from './pages/Calendar';
 import Kanban from './pages/Kanban';
 import Whiteboard from './pages/Whiteboard';
+import { useWorkspaceMotion } from './motion';
 
 interface AppContentProps {
   authenticated: boolean;
@@ -47,8 +47,6 @@ function AppContent({
   queueCount,
   refreshQueueCount,
 }: AppContentProps) {
-  const { theme, setTheme } = useTheme();
-
   return (
     <Routes>
       <Route
@@ -69,7 +67,7 @@ function AppContent({
               <Layout onLogout={logout} queueCount={queueCount}>
                 <RouteTransition>{routeLocation => (
                   <Routes location={routeLocation}>
-                    <Route index element={<Dashboard theme={theme} onSetTheme={setTheme} queueCount={queueCount} />} />
+                    <Route index element={<Dashboard queueCount={queueCount} />} />
                     <Route path="new" element={<NewSample onQueueUpdate={refreshQueueCount} />} />
                     <Route path="queue" element={<SubmissionQueue onQueueUpdate={refreshQueueCount} />} />
                     <Route path="history" element={<SampleHistory />} />
@@ -107,7 +105,7 @@ function AppContent({
                     animate={{ opacity: 1 }}
                     transition={{ delay: 3 }}
                     onClick={() => window.location.reload()}
-                    className="mt-2 text-[10px] font-semibold text-primary-500 hover:text-primary-600 transition-colors cursor-pointer px-3 py-1.5 bg-primary-500/10 rounded-full"
+                    className="mt-2 text-[10px] font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors cursor-pointer px-3 py-1.5 bg-[var(--accent-soft)] rounded-full"
                   >
                     Taking too long? Tap to force refresh
                   </motion.button>
@@ -124,7 +122,7 @@ function AppContent({
 }
 
 export default function App() {
-  const { theme, setTheme } = useTheme();
+  const { enabled: motionEnabled } = useWorkspaceMotion();
   const { authenticated, login, pinLogin, googleLogin, logout } = useAuth();
   const [queueCount, setQueueCount] = useState(0);
   const [firebaseReady, setFirebaseReady] = useState(false);
@@ -170,7 +168,7 @@ export default function App() {
   }, [authenticated, refreshQueueCount]);
 
   return (
-    <MotionConfig reducedMotion="user"><ToastProvider>
+    <MotionConfig reducedMotion={motionEnabled ? 'user' : 'always'}><ToastProvider>
       <BrowserRouter>
         <AppContent
           authenticated={authenticated}

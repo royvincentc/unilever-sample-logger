@@ -37,7 +37,7 @@ export default function NotificationPopup({ userName }: { userName: string }) {
   };
 
   return (
-    <motion.section variants={reveal} className="lab-panel lab-reminders" aria-labelledby="reminders-title">
+    <motion.section variants={reveal} className="lab-panel lab-reminders ul-notification" aria-labelledby="reminders-title">
       <div className="lab-section-heading">
         <div className="lab-reminders-title">
           <motion.span
@@ -47,7 +47,7 @@ export default function NotificationPopup({ userName }: { userName: string }) {
           ><Bell size={18} aria-hidden="true" /></motion.span>
           <div>
             <h2 id="reminders-title">Today's reminders</h2>
-            <p aria-live="polite">{summary}</p>
+            <p aria-live="polite">{dueToday > 0 && <span className="ul-notification__dot" aria-hidden="true" />}{summary}</p>
           </div>
         </div>
         <div className="lab-reminders-tools">

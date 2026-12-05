@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import type { PointerEvent } from 'react';
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Plus, RefreshCw, Clock, UploadCloud, History, FileText, CalendarDays, BookOpen, FileSpreadsheet, ChevronRight } from 'lucide-react';
 import Header from '../components/Layout/Header';
@@ -8,7 +7,7 @@ import NotificationPopup from '../components/ui/NotificationPopup';
 import PatchNotesModal from '../components/ui/PatchNotesModal';
 import ShiftSummaryModal from '../components/ui/ShiftSummaryModal';
 import ScienceGraphic from '../components/ui/ScienceGraphic';
-import ColonyPlate from '../components/dashboard/ColonyPlate';
+import { BlobField } from '../scene/BlobField';
 import { auth } from '../utils/firebase';
 import { getHistory, listenToHistory } from '../utils/db';
 import { getUserName } from '../utils/auth';
@@ -19,8 +18,6 @@ import { item, motionTiming, panelTransition, reveal, revealGroup, spring, stagg
 import type { HistoryEntry } from '../types';
 
 interface DashboardProps {
-  theme: 'light' | 'dark' | 'system';
-  onSetTheme: (theme: 'light' | 'dark' | 'system') => void;
   queueCount: number;
 }
 const samples = [
@@ -67,7 +64,7 @@ function SkeletonRow({ width }: { width: number }) {
     <span className="lab-status lab-skeleton" style={{ width: 84 }}>&nbsp;</span>
   </div>;
 }
-export default function Dashboard({ theme, onSetTheme, queueCount }: DashboardProps) {
+export default function Dashboard({ queueCount }: DashboardProps) {
   const [recent, setRecent] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -113,30 +110,13 @@ export default function Dashboard({ theme, onSetTheme, queueCount }: DashboardPr
     { label: 'Awaiting review', value: recent.filter(r => r.status === 'PENDING RELEASE').length, detail: 'Within recent records', icon: FileText, to: '/results' },
   ];
   const firstName = userName.split(' ')[0];
-  // Hero spotlight and plate parallax: mouse only, springs write transforms outside React renders.
-  const reduced = useReducedMotion();
-  const pointerX = useMotionValue(0), pointerY = useMotionValue(0);
-  const driftX = useMotionValue(0), driftY = useMotionValue(0);
-  const glowX = useSpring(pointerX, { stiffness: 220, damping: 28, mass: 0.5 });
-  const glowY = useSpring(pointerY, { stiffness: 220, damping: 28, mass: 0.5 });
-  const softX = useSpring(driftX, { stiffness: 90, damping: 20 });
-  const softY = useSpring(driftY, { stiffness: 90, damping: 20 });
-  const plateX = useTransform(softX, v => v * 24), plateY = useTransform(softY, v => v * 16);
-  const track = (event: PointerEvent<HTMLElement>, entering = false) => {
-    if (reduced || event.pointerType !== 'mouse') return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - box.left, y = event.clientY - box.top;
-    pointerX.set(x); pointerY.set(y);
-    if (entering) { glowX.jump(x); glowY.jump(y); } // start under the cursor instead of sweeping in from the corner
-    driftX.set(x / box.width - 0.5); driftY.set(y / box.height - 0.5);
-  };
   return (
-    <div className="lab-dashboard">
-      <Header theme={theme} onSetTheme={onSetTheme} title="Dashboard" />
+    <div className="ul-page-home lab-dashboard">
+      <Header title="Home" />
       <PatchNotesModal />
       <motion.div className="lab-page" variants={stagger} initial="hidden" animate="show">
-        <motion.section variants={revealGroup} className="lab-hero" onPointerEnter={e => track(e, true)} onPointerMove={track} onPointerLeave={() => { driftX.set(0); driftY.set(0); }}>
-          <motion.div className="lab-hero-glow" style={{ x: glowX, y: glowY }} aria-hidden="true" />
+        <motion.section variants={revealGroup} className="lab-hero">
+          <BlobField className="lab-hero-scene" layout="hero" />
           <div className="lab-hero-copy">
             <motion.p variants={item} className="lab-hero-date">{new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</motion.p>
             <motion.h1 variants={item}>{greeting()}{firstName ? `, ${firstName}` : ''}</motion.h1>
@@ -147,7 +127,6 @@ export default function Dashboard({ theme, onSetTheme, queueCount }: DashboardPr
               <ShiftSummaryModal />
             </motion.div>
           </div>
-          <ColonyPlate entries={recent} online={online} style={{ x: plateX, y: plateY }} />
           <div className="lab-connection" role="status"><span className="lab-dot-wrap"><span className={`lab-dot ${online ? '' : 'offline'}`} />
             {/* One ping per new record (keyed by the newest id), not an idle loop. */}
             {online && recent[0] && <motion.span key={recent[0].id} className="lab-dot-ping" initial={{ scale: 1, opacity: 0.6 }} animate={{ scale: 3.2, opacity: 0 }} transition={{ duration: 1.2, ease: 'easeOut' }} />}

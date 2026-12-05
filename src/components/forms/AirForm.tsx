@@ -74,8 +74,8 @@ const stagger = {
           </button>
         </motion.div>
 
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4 border border-amber-500/20">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider text-amber-500">Method & Location</h4>
+        <motion.div variants={fadeUp} className="ul-form-section ul-form-section--air space-y-4">
+          <h4 className="ul-form-label">Method & Location</h4>
           <div className="grid grid-cols-1 gap-4">
             <Dropdown
               label="Method"
@@ -97,17 +97,17 @@ const stagger = {
           </div>
         </motion.div>
 
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Time & Place</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Time & Place</h4>
+          <div className="ul-form-grid">
             <DatePicker label="Date Performed" value={form.dateSampled} onChange={(v: string) => setForm({ ...form, dateSampled: v })} required />
             <TimePicker label="Time" value={form.timeSampled} onChange={(v: string) => setForm({ ...form, timeSampled: v })} required />
           </div>
         </motion.div>
 
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Details</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Details</h4>
+          <div className="ul-form-grid">
             <ComboBox
               label="Performed By"
               value={form.performedBy}
@@ -129,10 +129,7 @@ const stagger = {
               onChange={(e) => setForm({ ...form, remarks: e.target.value })}
               placeholder="Optional remarks or notes..."
               rows={3}
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)]
-                         text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]
-                         focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500
-                         transition-all duration-200 resize-none"
+              className="ul-field w-full px-4 py-3 resize-none"
             />
           </div>
         </motion.div>
@@ -141,7 +138,7 @@ const stagger = {
           <Button
             type="submit"
             size="lg"
-            className="w-full shadow-lg shadow-amber-500/20 bg-amber-500 text-white hover:bg-amber-600"
+            className="w-full"
             loading={isSubmitting}
             icon={<Save className="w-5 h-5" />}
           >

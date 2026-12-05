@@ -36,9 +36,9 @@ function orderActions<Item>(items: Item[], index: number, onChange: (items: Item
   };
   return (
     <div className="flex flex-wrap gap-2">
-      <Button size="sm" variant="secondary" disabled={index === 0} onClick={() => move(-1)}>Move up</Button>
-      <Button size="sm" variant="secondary" disabled={index === items.length - 1} onClick={() => move(1)}>Move down</Button>
-      <Button size="sm" variant="secondary" onClick={() => onChange(items.filter((_, position) => position !== index))}>Remove</Button>
+      <Button size="sm" variant="ghost" disabled={index === 0} onClick={() => move(-1)}>Move up</Button>
+      <Button size="sm" variant="ghost" disabled={index === items.length - 1} onClick={() => move(1)}>Move down</Button>
+      <Button size="sm" variant="ghost" onClick={() => onChange(items.filter((_, position) => position !== index))}>Remove</Button>
     </div>
   );
 }
@@ -68,7 +68,7 @@ function Editor({ workspace }: { workspace: Workspace }) {
   if (!draft) return (
     <div className="space-y-2">
       <p role="status">{message || 'Loading sample choices…'}</p>
-      {message && <Button size="sm" variant="secondary" onClick={() => { setMessage(''); setAttempt(attempt + 1); }}>Retry</Button>}
+      {message && <Button size="sm" variant="ghost" onClick={() => { setMessage(''); setAttempt(attempt + 1); }}>Retry</Button>}
     </div>
   );
 
@@ -119,7 +119,7 @@ function Editor({ workspace }: { workspace: Workspace }) {
             setCategories(draft.envi.map(item => item.id === category.id ? { ...item, ...changes } : item));
           const setGroups = (groups: typeof category.groups) => updateCategory({ groups });
           return (
-            <details key={category.id} className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-3">
+            <details key={category.id} className="ul-editor-card">
               <summary className="cursor-pointer font-medium">{category.label || 'New category'}</summary>
               <TextInput label="Category name" value={category.label} onChange={label => updateCategory({ label })} />
               {orderActions(draft.envi, categoryIndex, setCategories)}
@@ -131,7 +131,7 @@ function Editor({ workspace }: { workspace: Workspace }) {
                 const updateGroup = (changes: Partial<typeof group>) =>
                   setGroups(category.groups.map(item => item.id === group.id ? { ...item, ...changes } : item));
                 return (
-                  <details key={group.id} className="space-y-3 rounded-xl border border-[var(--border-subtle)] p-3">
+                  <details key={group.id} className="ul-editor-card">
                     <summary className="cursor-pointer">{group.label || 'New group'} · {group.samples.filter(Boolean).length} samples</summary>
                     <TextInput label="Group name" value={group.label} onChange={label => updateGroup({ label })} />
                     {orderActions(category.groups, groupIndex, setGroups)}
@@ -139,13 +139,13 @@ function Editor({ workspace }: { workspace: Workspace }) {
                   </details>
                 );
               })}
-              <Button size="sm" variant="secondary" onClick={() => setGroups([...category.groups, {
+              <Button size="sm" variant="ghost" onClick={() => setGroups([...category.groups, {
                 id: crypto.randomUUID(), label: '', samples: [],
               }])}>Add group</Button>
             </details>
           );
         })}
-        <Button size="sm" variant="secondary" onClick={() => setCategories([...draft.envi, {
+        <Button size="sm" variant="ghost" onClick={() => setCategories([...draft.envi, {
           id: crypto.randomUUID(), label: '', groups: [], custom: false,
         }])}>Add category</Button>
       </>}

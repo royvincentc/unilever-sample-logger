@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, Key, Shield, AlertCircle, X, Check, Save, Search, ArrowDown, ArrowUp, Columns, Pin, Eye, EyeOff, Lock, LogOut } from 'lucide-react';
 import Header from '../components/Layout/Header';
 import Pagination from '../components/ui/Pagination';
-import { useTheme } from '../hooks/useTheme';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
 import { getSettings } from '../utils/auth';
@@ -26,7 +25,6 @@ const TABS = [
 ];
 
 export default function LiveSheetView() {
-  const { theme, setTheme } = useTheme();
   const [activeTab, setActiveTab] = useState(TABS[0].id);
   const [data, setData] = useState<any[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
@@ -328,24 +326,20 @@ export default function LiveSheetView() {
   }, [dynamicColumns, colWidths, frozenColumns]);
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="Live sheet" />
+    <div className="ul-page-live min-h-screen bg-transparent flex flex-col">
+      <Header title="Live sheet" />
       
       <div className="lab-page-content px-4 lg:px-8 max-w-full mx-auto flex-1 flex flex-col pb-8 pt-4 space-y-4">
         <PageIntro title="Your live lab records" description="Search, sort, and review sheet records. Editing remains protected." kind="molecule" />
         
         {/* Tabs & Controls Bar */}
-        <div className="glass p-3 rounded-2xl border border-[var(--border-subtle)] flex flex-col lg:flex-row lg:items-center justify-between gap-4 shrink-0">
+        <div className="ul-page-live__bar p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
             {TABS.map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                  activeTab === tab.id 
-                    ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/20' 
-                    : 'bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
-                }`}
+                className="ul-chip px-4 py-2 text-xs font-bold whitespace-nowrap" aria-pressed={activeTab === tab.id}
               >
                 {tab.label}
               </button>
@@ -358,7 +352,7 @@ export default function LiveSheetView() {
             <div className="relative hidden lg:block">
               <button
                 onClick={() => setShowColumnHider(!showColumnHider)}
-                className="flex items-center gap-2 px-3 py-2 bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] rounded-xl text-xs font-bold text-[var(--text-primary)] transition-colors"
+                className="ul-btn ul-btn--secondary gap-2 px-3 text-xs font-bold"
                 title="Hide or unhide columns"
               >
                 <Columns className="w-4 h-4 text-[var(--text-muted)]" />
@@ -374,7 +368,7 @@ export default function LiveSheetView() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
                       transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-full mt-2 w-56 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl shadow-xl z-50 overflow-hidden flex flex-col"
+                      className="ul-popover absolute right-0 top-full mt-2 w-56 z-50 overflow-hidden flex flex-col"
                     >
                       <div className="p-3 border-b border-[var(--border-subtle)]">
                         <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">Column Settings</h4>
@@ -385,7 +379,7 @@ export default function LiveSheetView() {
                             <span className="text-xs font-medium text-[var(--text-secondary)] truncate mr-2" title={col}>{col}</span>
                             <div className="flex items-center gap-3 shrink-0">
                               <label className="flex items-center gap-1 cursor-pointer" title="Freeze Column">
-                                <Pin className={`w-3.5 h-3.5 ${frozenColumns.has(col) ? 'text-primary-500' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`} />
+                                <Pin className={`w-3.5 h-3.5 ${frozenColumns.has(col) ? 'text-[var(--accent)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`} />
                                 <input
                                   type="checkbox"
                                   checked={frozenColumns.has(col)}
@@ -397,7 +391,7 @@ export default function LiveSheetView() {
                                 {hiddenColumns.has(col) ? (
                                   <EyeOff className="w-3.5 h-3.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]" />
                                 ) : (
-                                  <Eye className="w-3.5 h-3.5 text-primary-500" />
+                                  <Eye className="w-3.5 h-3.5 text-[var(--accent)]" />
                                 )}
                                 <input
                                   type="checkbox"
@@ -424,19 +418,19 @@ export default function LiveSheetView() {
                 aria-label="Search live sheet records"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full lg:w-48 bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-xl py-2 pl-9 pr-4 text-xs text-[var(--text-primary)] focus:outline-none focus:border-primary-500 transition-colors"
+                className="ul-page-live__search w-full lg:w-48"
               />
             </div>
             <button 
               onClick={() => loadData(activeTab)}
-              className="flex items-center gap-2 px-3 py-2 bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] rounded-xl text-xs font-bold transition-all"
+              className="ul-icon-btn"
               title="Refresh Data"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
             
             {Date.now() - lastAuthTime < PASSWORD_VALIDITY_MS && (
-              <div className="flex items-center gap-1.5 px-3 py-2 bg-primary-500/10 text-primary-500 rounded-xl text-xs font-bold border border-primary-500/20 whitespace-nowrap">
+              <div className="ul-badge ul-badge--accent whitespace-nowrap">
                 <Key className="w-3.5 h-3.5" /> Editor Active
               </div>
             )}
@@ -444,7 +438,7 @@ export default function LiveSheetView() {
         </div>
 
         {error && (
-          <div className="p-4 bg-danger-500/10 border border-danger-500/20 rounded-2xl flex items-start gap-3 text-danger-500 shrink-0">
+          <div className="ul-alert shrink-0">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <p className="text-sm font-medium">{error}</p>
           </div>
@@ -454,15 +448,15 @@ export default function LiveSheetView() {
         {showCloned && createPortal(
           <div 
             ref={clonedContainerRef}
-            className="fixed top-0 z-40 overflow-hidden bg-[var(--bg-card)] shadow-md hidden lg:block rounded-t-2xl border-b border-[var(--border-subtle)]"
+            className="ul-page-live ul-page-live__clone fixed top-0 z-40 overflow-hidden shadow-md hidden lg:block"
             style={{ left: containerStyle.left, width: containerStyle.width }}
           >
             <div className="w-full min-w-max relative">
-              <table className="w-full text-left border-collapse text-xs whitespace-nowrap min-w-max">
+              <table className="ul-table w-full text-left border-collapse whitespace-nowrap min-w-max">
                 <thead ref={clonedTheadRef} className="shadow-sm">
                   <tr>
                     <th 
-                      className="px-3 py-2 font-bold text-[var(--text-muted)] uppercase tracking-wider bg-[var(--bg-card)] border-r border-[var(--border-subtle)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors select-none"
+                      className="select-none"
                       style={{ position: 'sticky', left: frozenLeftOffsets['__row'], zIndex: 30, ...(phantomColWidths[0] ? { width: phantomColWidths[0], minWidth: phantomColWidths[0], maxWidth: phantomColWidths[0], boxSizing: 'border-box' } : {}) }}
                       onClick={() => handleSort('_rowIndex')}
                     >
@@ -478,7 +472,7 @@ export default function LiveSheetView() {
                       return (
                         <th 
                           key={col} 
-                          className="px-4 py-3 font-bold text-[var(--text-secondary)] uppercase tracking-wider bg-[var(--bg-card)] border-r border-[var(--border-subtle)] max-w-[200px] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors select-none" 
+                          className="max-w-[200px]" 
                           title={col}
                           style={{ ...(frozen ? { position: 'sticky', left: frozenLeftOffsets[col], zIndex: 30 } : {}), ...(phantomColWidths[index + 1] ? { width: phantomColWidths[index + 1], minWidth: phantomColWidths[index + 1], maxWidth: phantomColWidths[index + 1], boxSizing: 'border-box' } : {}) }}
                           onClick={() => handleSort(col)}
@@ -503,14 +497,14 @@ export default function LiveSheetView() {
         <div 
           ref={tableContainerRef}
           onScroll={handleTableScroll}
-          className="glass rounded-2xl border border-[var(--border-subtle)] flex flex-col relative w-full overflow-x-auto custom-scrollbar mb-6"
+          className="ul-page-live__grid flex flex-col relative w-full overflow-x-auto custom-scrollbar mb-6"
         >
           
           {/* MOBILE CARD VIEW (< lg) */}
           <div className="p-4 lg:hidden space-y-4">
             {loading && data.length === 0 ? (
                <div className="py-12 text-center text-[var(--text-muted)]">
-                 <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-3 text-primary-500" />
+                 <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-3 text-[var(--accent)]" />
                  <p className="font-medium">Loading Google Sheets data...</p>
                </div>
             ) : paginatedData.length === 0 ? (
@@ -539,17 +533,17 @@ export default function LiveSheetView() {
                 return (
                   <div 
                     key={row._rowIndex} 
-                    className={`bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl overflow-hidden transition-all duration-200 ${isExpanded ? 'ring-2 ring-primary-500 shadow-lg' : 'shadow-sm'}`}
+                    className="ul-page-live__card"
                   >
                     <div 
-                      className="p-4 cursor-pointer bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] active:bg-[var(--bg-hover)]"
+                      className="ul-page-live__card-head"
                       role="button" tabIndex={0} aria-expanded={isExpanded} aria-label={`Show record ${controlField ? String(controlField.val || row._rowIndex) : row._rowIndex}`}
                       onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setExpandedCardId(isExpanded ? null : String(row._rowIndex)); } }}
                       onClick={() => setExpandedCardId(isExpanded ? null : String(row._rowIndex))}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
-                          <span className="text-xs font-mono font-bold text-primary-500 bg-primary-500/10 px-2 py-1 rounded">
+                          <span className="ul-page-live__rownum">
                             #{row._rowIndex}
                           </span>
                           <span className="font-bold text-sm text-[var(--text-primary)]">
@@ -606,13 +600,13 @@ export default function LiveSheetView() {
                                           <div className="relative">
                                             <input 
                                               autoFocus
-                                              className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] px-3 py-2 rounded-lg outline-none border-2 border-primary-500 text-sm font-medium"
+                                              className="ul-field ul-page-live__edit"
                                               value={editValue}
                                               onChange={e => setEditValue(e.target.value)}
                                               onBlur={saveCellEdit}
                                               onKeyDown={e => { if (e.key === 'Enter') saveCellEdit(); else if (e.key === 'Escape') setEditingCell(null); }}
                                             />
-                                            {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-primary-500" />}
+                                            {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[var(--accent)]" />}
                                           </div>
                                         ) : (
                                           <div 
@@ -648,13 +642,13 @@ export default function LiveSheetView() {
                                               <div className="relative">
                                                 <input 
                                                   autoFocus
-                                                  className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] px-3 py-2 rounded-lg outline-none border-2 border-primary-500 text-sm font-medium"
+                                                  className="ul-field ul-page-live__edit"
                                                   value={editValue}
                                                   onChange={e => setEditValue(e.target.value)}
                                                   onBlur={saveCellEdit}
                                                   onKeyDown={e => { if (e.key === 'Enter') saveCellEdit(); else if (e.key === 'Escape') setEditingCell(null); }}
                                                 />
-                                                {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-primary-500" />}
+                                                {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[var(--accent)]" />}
                                               </div>
                                             ) : (
                                               <div 
@@ -676,7 +670,7 @@ export default function LiveSheetView() {
                                               <div className="relative">
                                                 <input 
                                                   autoFocus
-                                                  className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] px-3 py-2 rounded-lg outline-none border-2 border-primary-500 text-sm font-medium"
+                                                  className="ul-field ul-page-live__edit"
                                                   value={editValue}
                                                   onChange={e => setEditValue(e.target.value)}
                                                   onBlur={saveCellEdit}
@@ -722,13 +716,13 @@ export default function LiveSheetView() {
                                                       <div className="relative">
                                                         <input 
                                                           autoFocus
-                                                          className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] px-3 py-2 rounded-lg outline-none border-2 border-primary-500 text-sm font-medium"
+                                                          className="ul-field ul-page-live__edit"
                                                           value={editValue}
                                                           onChange={e => setEditValue(e.target.value)}
                                                           onBlur={saveCellEdit}
                                                           onKeyDown={e => { if (e.key === 'Enter') saveCellEdit(); else if (e.key === 'Escape') setEditingCell(null); }}
                                                         />
-                                                        {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-primary-500" />}
+                                                        {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[var(--accent)]" />}
                                                       </div>
                                                     ) : (
                                                       <div 
@@ -766,13 +760,13 @@ export default function LiveSheetView() {
                                         <div className="relative">
                                           <input 
                                             autoFocus
-                                            className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] px-3 py-2 rounded-lg outline-none border-2 border-primary-500 text-sm font-medium"
+                                            className="ul-field ul-page-live__edit"
                                             value={editValue}
                                             onChange={e => setEditValue(e.target.value)}
                                             onBlur={saveCellEdit}
                                             onKeyDown={e => { if (e.key === 'Enter') saveCellEdit(); else if (e.key === 'Escape') setEditingCell(null); }}
                                           />
-                                          {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-primary-500" />}
+                                          {savingId === String(row._rowIndex) && <RefreshCw className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-[var(--accent)]" />}
                                         </div>
                                       ) : (
                                         <div 
@@ -802,11 +796,11 @@ export default function LiveSheetView() {
 
           {/* DESKTOP TABLE VIEW (>= lg) */}
           <div className="hidden lg:block w-full min-w-max relative">
-            <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
+            <table className="ul-table w-full text-left border-collapse whitespace-nowrap">
               <thead ref={theadRef} className="sticky top-0 z-30 shadow-sm after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:border-b after:border-[var(--border-subtle)]">
                 <tr>
                   <th 
-                    className="px-3 py-2 font-bold text-[var(--text-muted)] uppercase tracking-wider bg-[var(--bg-card)] border-r border-[var(--border-subtle)] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors select-none"
+                    className="select-none"
                     style={{ position: 'sticky', left: frozenLeftOffsets['__row'], zIndex: 30 }}
                     onClick={() => handleSort('_rowIndex')}
                   >
@@ -822,7 +816,7 @@ export default function LiveSheetView() {
                     return (
                       <th 
                         key={col} 
-                        className="px-4 py-3 font-bold text-[var(--text-secondary)] uppercase tracking-wider bg-[var(--bg-card)] border-r border-[var(--border-subtle)] max-w-[200px] cursor-pointer hover:bg-[var(--bg-hover)] transition-colors select-none" 
+                        className="max-w-[200px]" 
                         title={col}
                         style={frozen ? { position: 'sticky', left: frozenLeftOffsets[col], zIndex: 30 } : {}}
                         onClick={() => handleSort(col)}
@@ -842,7 +836,7 @@ export default function LiveSheetView() {
                 {loading && data.length === 0 ? (
                   <tr>
                     <td colSpan={dynamicColumns.length + 1} className="px-4 py-12 text-center text-[var(--text-muted)]">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-3 text-primary-500" />
+                      <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-3 text-[var(--accent)]" />
                       <p className="font-medium">Loading Google Sheets data...</p>
                     </td>
                   </tr>
@@ -859,11 +853,11 @@ export default function LiveSheetView() {
                       <tr 
                         key={row._rowIndex} 
                         onClick={() => setExpandedCardId(isSelected ? null : String(row._rowIndex))}
-                        className={`group cursor-pointer ${isSelected ? 'bg-[var(--bg-selected)] outline outline-2 outline-primary-500 relative z-10' : 'hover:bg-[var(--bg-hover)]'}`}
+                        className={`group cursor-pointer ${isSelected ? 'ul-table__row--selected' : ''}`}
                       >
                         
                         <td 
-                          className={`px-3 py-2 border-r border-[var(--border-subtle)] text-[var(--text-muted)] font-mono text-[10px] ${isSelected ? 'bg-[var(--bg-selected)]' : 'bg-[var(--bg-card)]'}`}
+                          className="ul-table__rownum"
                           style={{ position: 'sticky', left: frozenLeftOffsets['__row'], zIndex: 10 }}
                         >
                           {row._rowIndex}
@@ -875,24 +869,18 @@ export default function LiveSheetView() {
                           const isEditingThis = editingCell?.id === String(row._rowIndex) && editingCell?.field === col;
                           const frozen = frozenColumns.has(col);
                           
-                          let cellBg = '';
-                          if (frozen) {
-                            cellBg = isSelected ? 'bg-[var(--bg-selected)]' : 'bg-[var(--bg-card)]';
-                          } else {
-                            cellBg = isSelected ? 'bg-[var(--bg-selected)]' : '';
-                          }
                           
                           return (
                             <td 
                               key={col}
-                              className={`px-4 py-2 border-r border-[var(--border-subtle)] cursor-cell relative max-w-[250px] ${isEditingThis ? 'p-0' : ''} ${cellBg}`}
+                              className={`cursor-cell relative max-w-[250px] ${isEditingThis ? 'p-0' : ''} ${frozen ? 'ul-table__sticky' : ''} ${/CONTROL/i.test(col) ? 'ul-table__control' : ''}`}
                               style={frozen ? { position: 'sticky', left: frozenLeftOffsets[col], zIndex: 10 } : {}}
                               onDoubleClick={(e) => { e.stopPropagation(); handleCellDoubleClick(String(row._rowIndex), col, cellValue); }}
                             >
                             {isEditingThis ? (
                               <input 
                                 autoFocus
-                                className="w-full h-full min-h-[36px] bg-[var(--bg-input)] text-[var(--text-primary)] px-4 py-2 outline-none border-2 border-primary-500 text-xs font-mono"
+                                className="ul-field ul-page-live__edit h-full"
                                 value={editValue}
                                 onChange={e => setEditValue(e.target.value)}
                                 onBlur={saveCellEdit}
@@ -901,7 +889,7 @@ export default function LiveSheetView() {
                             ) : (
                               <span className="truncate block" title={String(cellValue)}>{String(cellValue)}</span>
                             )}
-                            {savingId === String(row._rowIndex) && editingCell?.field === col && <RefreshCw className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 animate-spin text-primary-500" />}
+                            {savingId === String(row._rowIndex) && editingCell?.field === col && <RefreshCw className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 animate-spin text-[var(--accent)]" />}
                           </td>
                         );
                       })}
@@ -930,27 +918,27 @@ export default function LiveSheetView() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+            className="ul-backdrop ul-dialog-layer fixed inset-0 z-50 flex items-center justify-center"
           >
             <motion.div 
               initial={{ scale: 0.95, opacity: 0, y: 10 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 10 }}
               ref={dialogRef} role="dialog" aria-modal="true" aria-label="Unlock editor"
-              className="bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl shadow-xl max-w-sm w-full overflow-hidden"
+              className="ul-dialog max-w-sm w-full"
             >
               <div className="p-5 border-b border-[var(--border-subtle)] flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary-500/10 flex items-center justify-center shrink-0">
-                  <Shield className="w-6 h-6 text-primary-500" />
+                <div className="ul-page-live__shield">
+                  <Shield className="w-6 h-6 text-[var(--accent)]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-[var(--text-primary)] text-lg">Authentication</h3>
+                  <h3 className="ul-page-live__dialog-title">Authentication</h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5">Enter password to edit live data</p>
                 </div>
               </div>
               <div className="p-5 space-y-4">
                 {passwordError && (
-                  <div className="p-3 bg-danger-500/10 border border-danger-500/20 rounded-xl text-danger-500 text-xs font-bold flex items-center gap-2">
+                  <div className="ul-alert p-3 text-xs font-bold">
                     <AlertCircle className="w-4 h-4" />
                     {passwordError}
                   </div>
@@ -964,7 +952,7 @@ export default function LiveSheetView() {
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && submitPassword()}
-                    className="w-full bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-xl px-4 py-3 text-sm text-[var(--text-primary)] focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-all"
+                    className="ul-field w-full"
                     placeholder="Enter password..."
                   />
                   <p className="text-[10px] text-[var(--text-muted)] font-medium">Session remains active for 5 minutes.</p>
@@ -972,13 +960,13 @@ export default function LiveSheetView() {
                 <div className="flex items-center gap-3 pt-2">
                   <button 
                     onClick={() => setPasswordPromptVisible(false)}
-                    className="flex-1 px-4 py-2.5 text-xs font-bold text-[var(--text-secondary)] bg-[var(--bg-input)] hover:bg-[var(--bg-hover)] rounded-xl transition-colors"
+                    className="ul-btn ul-btn--secondary flex-1"
                   >
                     Cancel
                   </button>
                   <button 
                     onClick={submitPassword}
-                    className="flex-1 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-primary-500/20 transition-all flex justify-center items-center gap-2"
+                    className="ul-btn ul-btn--primary flex-1 gap-2"
                   >
                     <Check className="w-4 h-4" />
                     Authenticate

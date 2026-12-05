@@ -9,7 +9,6 @@ import CustomSelect from '../components/ui/CustomSelect';
 import MultiSelect from '../components/ui/MultiSelect';
 import { fetchLiveSheetData } from '../utils/api';
 import Pagination from '../components/ui/Pagination';
-import { useTheme } from '../hooks/useTheme';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
 import { getUserName } from '../utils/auth';
@@ -113,7 +112,6 @@ function compareControlNumbers(aStr: string, bStr: string): number {
 }
 
 export default function Logbook() {
-  const { theme, setTheme } = useTheme();
   const isRoy = getUserName().toLowerCase() === 'roy';
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -485,19 +483,19 @@ export default function Logbook() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="Logbook" />
+    <div className="ul-page-logbook min-h-screen bg-transparent flex flex-col">
+      <Header title="Logbook" />
       
       <div className="lab-page-content flex-1 px-4 lg:px-8 py-6 max-w-[1600px] mx-auto w-full flex flex-col">
         <PageIntro title="The lab logbook" description="Organize records by sample type, analyst, and date with your existing column controls." kind="empty" />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass p-4 rounded-2xl border border-[var(--border-subtle)] mb-6 shrink-0">
+        <div className="ul-page-logbook__bar flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 mb-6 shrink-0">
           <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-primary-500/10 flex items-center justify-center shrink-0">
-              <BookOpen className="w-5 h-5 text-primary-500" />
+            <div className="ul-page-logbook__mark">
+              <BookOpen className="w-5 h-5 text-[var(--accent)]" />
             </div>
             <div>
-              <h3 className="font-bold text-[var(--text-primary)]">Combined Logbook</h3>
-              <p className="text-[10px] text-[var(--text-muted)] font-medium">
+              <h3 className="ul-page-logbook__title">Combined Logbook</h3>
+              <p className="ul-page-logbook__count">
                 {groupedData.length} groups ({processedData.length} records)
               </p>
             </div>
@@ -531,7 +529,7 @@ export default function Logbook() {
                 aria-label="Search logbook records"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl py-2 pl-9 pr-4 text-sm text-[var(--text-primary)] focus:outline-none focus:border-primary-500 transition-colors"
+                className="ul-page-logbook__search w-full"
               />
             </div>
 
@@ -540,7 +538,7 @@ export default function Logbook() {
               <button 
                 onClick={() => setShowColumnDropdown(!showColumnDropdown)}
                 aria-label="Choose visible columns" aria-expanded={showColumnDropdown}
-                className="flex items-center gap-2 p-2 px-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-sm text-[var(--text-secondary)] hover:text-primary-500 hover:border-primary-500 transition-colors"
+                className="ul-btn ul-btn--secondary gap-2 px-3"
               >
                 <Eye className="w-4 h-4" />
                 <span className="hidden sm:inline">Columns</span>
@@ -553,7 +551,7 @@ export default function Logbook() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-64 max-h-96 overflow-y-auto bg-[var(--bg-card-solid)] border border-[var(--border-color)] rounded-xl shadow-xl z-50 p-2 custom-scrollbar"
+                    className="ul-popover ul-page-logbook__popover absolute right-0 top-full mt-2 w-64 max-h-96 overflow-y-auto z-50 custom-scrollbar"
                   >
                     <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-[var(--border-subtle)]">
                       <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">Visible Columns</span>
@@ -570,7 +568,7 @@ export default function Logbook() {
                             columnOrder: newOrder
                           }).catch(console.error);
                         }}
-                        className="text-[10px] text-primary-500 hover:underline"
+                        className="ul-page-logbook__link"
                       >
                         Reset
                       </button>
@@ -589,7 +587,7 @@ export default function Logbook() {
                           type="checkbox" 
                           checked={!hiddenColumns.has(header)}
                           onChange={() => toggleColumnVisibility(header)}
-                          className="rounded text-primary-500 focus:ring-primary-500"
+                          className="ul-page-logbook__check"
                         />
                         <span className="text-xs text-[var(--text-primary)] truncate" title={header === '__sheetName' ? 'Source Sheet' : header}>
                           {header === '__sheetName' ? 'Source Sheet' : header}
@@ -605,7 +603,7 @@ export default function Logbook() {
             <button 
               onClick={() => loadData(true)}
               disabled={loading}
-              className="p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-primary-500 hover:border-primary-500 transition-colors disabled:opacity-50"
+              className="ul-icon-btn"
               title="Refresh Data"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -614,22 +612,22 @@ export default function Logbook() {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 p-4 mb-6 rounded-xl bg-danger-500/10 border border-danger-500/20 text-danger-500 text-sm shrink-0">
+          <div className="ul-alert mb-6 shrink-0">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <p>{error}</p>
           </div>
         )}
 
-        <div className="glass rounded-2xl border border-[var(--border-subtle)] flex flex-col relative w-full mb-6">
+        <div className="ul-page-logbook__panel flex flex-col relative w-full mb-6">
           {/* CLONED HEADER FOR WINDOW SCROLL */}
           {showCloned && createPortal(
             <div 
               ref={clonedContainerRef}
-              className="fixed top-0 z-40 overflow-hidden bg-[var(--bg-card)] shadow-md hidden lg:block rounded-t-2xl border-b border-[var(--border-subtle)]"
+              className="ul-page-logbook ul-page-logbook__clone fixed top-0 z-40 overflow-hidden shadow-md hidden lg:block"
               style={{ left: containerStyle.left, width: containerStyle.width }}
             >
               <div className="w-full min-w-max relative">
-                <table className="w-full text-left border-collapse text-sm whitespace-nowrap min-w-max">
+                <table className="ul-table w-full text-left border-collapse whitespace-nowrap min-w-max">
                   <thead ref={clonedTheadRef} className="shadow-sm">
                     <tr>
                       {visibleHeaders.map((h, i) => {
@@ -640,14 +638,14 @@ export default function Logbook() {
                           <th 
                             key={h} 
                             onClick={() => handleHeaderClick(h)}
-                            className={`px-3 py-2 font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] hover:bg-[var(--bg-hover)] uppercase tracking-wider text-[10px] whitespace-nowrap cursor-pointer select-none transition-colors group ${isControl ? 'sticky left-0 z-30 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]' : ''}`}
+                            className={`group ${isControl ? 'sticky left-0 z-30 ul-table__sticky' : ''}`}
                             style={{ ...(isControl ? { left: 0 } : {}), ...(phantomColWidths[i] ? { width: phantomColWidths[i], minWidth: phantomColWidths[i], maxWidth: phantomColWidths[i], boxSizing: 'border-box' } : {}) }}
                           >
                             <div className="flex items-center justify-between gap-1.5">
                               <span>{headerTitle}</span>
                               <span className="shrink-0">
                                 {isSorted ? (
-                                  sortDirection === 'asc' ? <ArrowUp className="w-3 h-3 text-primary-500" /> : <ArrowDown className="w-3 h-3 text-primary-500" />
+                                  sortDirection === 'asc' ? <ArrowUp className="w-3 h-3 text-[var(--accent)]" /> : <ArrowDown className="w-3 h-3 text-[var(--accent)]" />
                                 ) : (
                                   <ArrowUpDown className="w-3 h-3 opacity-30 group-hover:opacity-100 transition-opacity" />
                                 )}
@@ -664,8 +662,8 @@ export default function Logbook() {
           , document.body)}
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center p-12 bg-[var(--bg-card)]/80 z-20 rounded-2xl">
-              <RefreshCw className="w-8 h-8 text-primary-500 animate-spin mb-4" />
+            <div className="ul-page-logbook__loading flex flex-col items-center justify-center p-12 z-20 rounded-2xl">
+              <RefreshCw className="w-8 h-8 text-[var(--accent)] animate-spin mb-4" />
               <p className="text-[var(--text-secondary)] font-medium">Loading combined logbook...</p>
             </div>
           ) : (
@@ -674,7 +672,7 @@ export default function Logbook() {
               onScroll={handleTableScroll}
               className="w-full overflow-x-auto custom-scrollbar rounded-2xl"
             >
-              <table className="w-full text-left border-collapse text-sm min-w-max">
+              <table className="ul-table w-full text-left border-collapse min-w-max">
                 <thead ref={theadRef} className="sticky top-0 z-20 shadow-sm">
                   <tr>
                     {visibleHeaders.map((h, i) => {
@@ -689,7 +687,7 @@ export default function Logbook() {
                           onDragOver={handleDragOver}
                           onDrop={(e) => handleDrop(e, h)}
                           onClick={() => handleHeaderClick(h)}
-                          className={`px-3 py-2 font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] hover:bg-[var(--bg-hover)] uppercase tracking-wider text-[10px] whitespace-nowrap cursor-pointer select-none transition-colors group ${isControl ? 'sticky left-0 z-30 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]' : ''}`}
+                          className={`group ${isControl ? 'sticky left-0 z-30 ul-table__sticky' : ''}`}
                           style={isControl ? { left: 0 } : {}}
                           title={`Sort by ${headerTitle} (Drag to reorder)`}
                         >
@@ -698,9 +696,9 @@ export default function Logbook() {
                             <span className="shrink-0">
                               {isSorted ? (
                                 sortDirection === 'asc' ? (
-                                  <ArrowUp className="w-3 h-3 text-primary-500" />
+                                  <ArrowUp className="w-3 h-3 text-[var(--accent)]" />
                                 ) : (
-                                  <ArrowDown className="w-3 h-3 text-primary-500" />
+                                  <ArrowDown className="w-3 h-3 text-[var(--accent)]" />
                                 )
                               ) : (
                                 <ArrowUpDown className="w-3 h-3 opacity-30 group-hover:opacity-100 transition-opacity" />
@@ -737,19 +735,17 @@ export default function Logbook() {
                               <tr 
                                 key={rowIndex} 
                                 onClick={() => setSelectedRowIndex(isSelected ? null : (groupIndex * 1000 + rowIndex))}
-                                className={`group cursor-pointer ${isSelected ? 'bg-[var(--bg-selected)] outline outline-2 outline-primary-500 relative z-10' : (hasMultiple && !isPrimaryRow ? 'bg-[color-mix(in_srgb,var(--bg-hover)_50%,transparent)] hover:bg-[var(--bg-hover)]' : 'hover:bg-[var(--bg-hover)]')}`}
+                                className={`group cursor-pointer ${isSelected ? 'ul-table__row--selected' : (hasMultiple && !isPrimaryRow ? 'ul-table__row--child' : '')}`}
                               >
                                 {visibleHeaders.map((h, colIndex) => {
                                   const isControl = isControlHeader(h);
-                                  const baseBg = h === '__sheetName' ? 'bg-[color-mix(in_srgb,var(--bg-card)_95%,var(--color-primary-500))]' : 'bg-[var(--bg-card)]';
-                                  const cellBg = isSelected ? 'bg-[var(--bg-selected)]' : (hasMultiple && !isPrimaryRow ? 'bg-[color-mix(in_srgb,var(--bg-card)_70%,transparent)]' : baseBg);
                                   
                                   const val = row[h] !== undefined && row[h] !== null && String(row[h]).trim() !== '' ? String(row[h]) : '-';
 
                                   return (
                                     <td 
                                       key={colIndex} 
-                                      className={`px-3 py-1.5 text-xs text-[var(--text-primary)] border border-[var(--border-subtle)] whitespace-nowrap max-w-[300px] truncate ${h === '__sheetName' ? 'font-semibold text-primary-600' : ''} ${isControl ? `sticky left-0 z-20 ${cellBg} shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]` : cellBg}`}
+                                      className={`whitespace-nowrap max-w-[300px] truncate ${h === '__sheetName' ? 'ul-table__source' : ''} ${isControl ? 'sticky left-0 z-20 ul-table__sticky ul-table__control' : ''}`}
                                       style={isControl ? { left: 0 } : {}}
                                     >
                                       {(() => {
@@ -772,7 +768,7 @@ export default function Logbook() {
                                                 {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                                               </button>
                                               <span>{displayVal}</span>
-                                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary-500/10 text-primary-600 ml-1">
+                                              <span className="ul-table__count">
                                                 {group.rows.length}
                                               </span>
                                             </div>

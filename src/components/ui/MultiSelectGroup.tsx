@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-
 interface MultiSelectGroupProps {
   label: string;
   values: string[];
@@ -25,31 +23,21 @@ export default function MultiSelectGroup({
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-[var(--text-secondary)]">
+      <label className="ul-label">
         {label}
-        {required && <span className="text-danger-500 ml-0.5">*</span>}
+        {required && <span className="ul-required">*</span>}
       </label>
       <div role="group" aria-label={label} className="flex flex-wrap gap-2">
         {(options as string[]).map((opt) => (
-          <motion.button
+          <button
             key={opt}
             type="button"
             aria-pressed={values.includes(opt)}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
             onClick={() => toggle(opt)}
-            className={`
-              px-4 py-2.5 rounded-xl text-sm font-medium
-              transition-all duration-200 border cursor-pointer
-              ${
-                values.includes(opt)
-                  ? 'bg-primary-500 text-white border-primary-500 shadow-md shadow-primary-500/25'
-                  : 'bg-[var(--bg-input)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-primary-400'
-              }
-            `}
+            className="ul-chip px-4 py-2.5 text-sm font-medium"
           >
             {opt}
-          </motion.button>
+          </button>
         ))}
       </div>
     </div>

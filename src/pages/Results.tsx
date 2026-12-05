@@ -11,7 +11,6 @@ import Header from '../components/Layout/Header';
 import { fetchLiveSheetData, fetchSheetSchema, fetchMicRows } from '../utils/api';
 import { updateSheetRow } from '../utils/api';
 import { getSheetTabName } from '../utils/sheetMapping';
-import { useTheme } from '../hooks/useTheme';
 import Pagination from '../components/ui/Pagination';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
@@ -100,7 +99,6 @@ function compareControlNumbers(aStr: string, bStr: string): number {
 }
 
 export default function Results() {
-  const { theme, setTheme } = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedTab, setSelectedTab] = useState<TabOption>((searchParams.get('tab') as TabOption) || 'ENVI');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
@@ -439,35 +437,36 @@ export default function Results() {
   }, [processedData, currentPage, rowsPerPage]);
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="Reports" />
+    <div className="ul-page-reports min-h-screen bg-transparent flex flex-col">
+      <Header title="Reports" />
       
       <div className="lab-page-content flex-1 px-4 lg:px-8 py-6 max-w-[1600px] mx-auto w-full flex flex-col">
         <PageIntro title="Results & reports" description="Review readings, update records, and generate reports from your lab data." kind="envi" />
         
-        <div className="flex items-center p-1 gap-1 overflow-x-auto hide-scrollbar bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl w-max max-w-full mb-6">
+        <div role="group" aria-label="Report source" className="ul-seg mb-6">
           {TABS.map(tab => {
             const isActive = selectedTab === tab.id;
-            let bgAccent = 'bg-primary-500';
-            if (tab.id === 'ENVI') bgAccent = 'bg-green-500';
-            if (tab.id === 'WATER') bgAccent = 'bg-blue-500';
-            if (tab.id === 'RawMats') bgAccent = 'bg-pink-500';
-            if (tab.id === 'AIR') bgAccent = 'bg-yellow-500';
+            let bgAccent = 'ul-cat--envi';
+            if (tab.id === 'WATER') bgAccent = 'ul-cat--water';
+            if (tab.id === 'RawMats') bgAccent = 'ul-cat--rm';
+            if (tab.id === 'AIR') bgAccent = 'ul-cat--air';
 
             return (
               <button
                 key={tab.id}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => setSelectedTab(tab.id)}
-                className={`relative whitespace-nowrap px-5 py-2 rounded-xl text-sm font-semibold transition-colors duration-200 cursor-pointer
+                className={`ul-seg__btn cursor-pointer
                   ${isActive 
-                    ? 'text-white' 
+                    ? 'ul-seg__btn--active'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="results-active-tab"
-                    className={`absolute inset-0 ${bgAccent} rounded-xl shadow-sm`}
+                    className={`ul-seg__thumb ${bgAccent}`}
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
@@ -478,7 +477,7 @@ export default function Results() {
         </div>
 
         {/* Warning Note */}
-        <div className="mb-6 px-4 py-3 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-400 text-sm flex items-center gap-2">
+        <div role="note" className="ul-alert ul-alert--warning mb-6 flex items-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
           <span><strong>Note:</strong> Generate Automated File Report for Swab 2026, Water 2026, and AIR 2026 is under construction.</span>
         </div>
@@ -494,7 +493,7 @@ export default function Results() {
                 aria-label="Search report records"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-xl py-2.5 pl-9 pr-4 text-sm text-[var(--text-primary)] focus:outline-none focus:border-primary-500 transition-colors"
+                className="ul-field ul-reports-search w-full py-2.5 pl-9 pr-4 text-sm"
               />
             </div>
 
@@ -502,7 +501,7 @@ export default function Results() {
               <button 
                 onClick={() => setShowColumnDropdown(!showColumnDropdown)}
                 aria-label="Choose visible columns" aria-expanded={showColumnDropdown}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-xl text-sm font-bold hover:bg-[var(--bg-hover)] transition-all cursor-pointer"
+                className="ul-btn ul-btn--secondary gap-2 text-sm font-bold"
               >
                 <Eye className="w-4 h-4" />
                 <span className="hidden sm:inline">Columns</span>
@@ -515,7 +514,7 @@ export default function Results() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-64 max-h-96 overflow-y-auto bg-[var(--bg-card-solid)] border border-[var(--border-color)] rounded-xl shadow-xl z-50 p-2 custom-scrollbar"
+                    className="ul-popover absolute right-0 top-full mt-2 w-64 max-h-96 overflow-y-auto z-50 p-2 custom-scrollbar"
                   >
                     <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-[var(--border-subtle)]">
                       <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">Visible Columns</span>
@@ -526,7 +525,7 @@ export default function Results() {
                           setColumnOrder([...headers]);
                           localStorage.removeItem(`reports_columnOrder_${selectedTab}`);
                         }}
-                        className="text-[10px] text-primary-500 hover:underline"
+                        className="text-[10px] text-[var(--accent-hover)] hover:underline"
                       >
                         Reset
                       </button>
@@ -545,7 +544,7 @@ export default function Results() {
                           type="checkbox" 
                           checked={!hiddenColumns.has(header)}
                           onChange={() => toggleColumnVisibility(header)}
-                          className="rounded text-primary-500 focus:ring-primary-500"
+                          className="ul-reports-check"
                         />
                         <span className="text-xs text-[var(--text-primary)] truncate" title={header}>
                           {header}
@@ -561,7 +560,7 @@ export default function Results() {
           <button 
             onClick={() => loadData(selectedTab)}
             disabled={loading || !isOnline}
-            className="flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-xl text-sm font-bold hover:bg-[var(--bg-hover)] disabled:opacity-50 transition-all cursor-pointer w-full md:w-auto"
+            className="ul-btn ul-btn--secondary gap-2 text-sm font-bold w-full md:w-auto"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Syncing...' : 'Sync Sheet'}
@@ -570,20 +569,20 @@ export default function Results() {
 
         {/* Error State */}
         {error && (
-          <div className="mb-6 p-4 bg-danger-500/10 border border-danger-500/20 rounded-2xl flex items-start gap-3 text-danger-500">
+          <div role="alert" className="ul-alert ul-alert--critical mb-6 p-4 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <p className="text-sm font-medium">{error}</p>
           </div>
         )}
 
         {/* Data Grid */}
-        <div className="glass rounded-2xl border border-[var(--border-subtle)] flex flex-col mb-6 relative">
+        <div className="ul-panel ul-reports-panel flex flex-col mb-6 relative">
           
           {/* CLONED HEADER FOR WINDOW SCROLL */}
           {showCloned && createPortal(
             <div 
               ref={clonedContainerRef}
-              className="fixed top-0 z-40 overflow-hidden bg-[var(--bg-card)] shadow-md hidden lg:block rounded-t-2xl border-b border-[var(--border-subtle)]"
+              className="ul-page-reports fixed top-0 z-40 overflow-hidden bg-[var(--bg-card)] shadow-md hidden lg:block rounded-t-2xl border-b border-[var(--border-subtle)]"
               style={{ left: containerStyle.left, width: containerStyle.width }}
             >
               <div className="w-full min-w-max relative">
@@ -605,7 +604,7 @@ export default function Results() {
                               <span>{h}</span>
                               <span className="shrink-0">
                                 {isSorted ? (
-                                  sortDirection === 'asc' ? <ArrowUp className="w-3 h-3 text-primary-500" /> : <ArrowDown className="w-3 h-3 text-primary-500" />
+                                  sortDirection === 'asc' ? <ArrowUp className="w-3 h-3 text-[var(--accent-hover)]" /> : <ArrowDown className="w-3 h-3 text-[var(--accent-hover)]" />
                                 ) : (
                                   <ArrowUpDown className="w-3 h-3 opacity-30 group-hover:opacity-100 transition-opacity" />
                                 )}
@@ -623,7 +622,7 @@ export default function Results() {
 
           {loading ? (
             <div className="flex-1 flex flex-col items-center justify-center p-12 text-[var(--text-muted)]">
-              <RefreshCw className="w-8 h-8 animate-spin mb-4 text-primary-500" />
+              <RefreshCw className="w-8 h-8 animate-spin mb-4 text-[var(--accent-hover)]" />
               <p>Fetching live records...</p>
             </div>
           ) : processedData.length === 0 ? (
@@ -662,9 +661,9 @@ export default function Results() {
                             <span className="shrink-0">
                               {isSorted ? (
                                 sortDirection === 'asc' ? (
-                                  <ArrowUp className="w-3 h-3 text-primary-500" />
+                                  <ArrowUp className="w-3 h-3 text-[var(--accent-hover)]" />
                                 ) : (
-                                  <ArrowDown className="w-3 h-3 text-primary-500" />
+                                  <ArrowDown className="w-3 h-3 text-[var(--accent-hover)]" />
                                 )
                               ) : (
                                 <ArrowUpDown className="w-3 h-3 opacity-30 group-hover:opacity-100 transition-opacity" />
@@ -683,13 +682,13 @@ export default function Results() {
                     <tr 
                       key={rowIndex} 
                       onClick={() => setSelectedRowIndex(isSelected ? null : rowIndex)}
-                      className={`group cursor-pointer ${isSelected ? 'bg-[var(--bg-selected)] outline outline-2 outline-primary-500 relative z-10' : 'hover:bg-[var(--bg-hover)]'}`}
+                      className={`group cursor-pointer ${isSelected ? 'ul-row--selected bg-[var(--bg-selected)] relative z-10' : 'hover:bg-[var(--bg-hover)]'}`}
                     >
                       <td className={`px-3 py-1.5 border border-[var(--border-subtle)] ${isSelected ? 'bg-[var(--bg-selected)]' : 'bg-[var(--bg-surface)]'}`}>
                         <div className="flex items-center gap-2">
                           <button
                             onClick={(e) => { e.stopPropagation(); handleEditClick(row); }}
-                            className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-primary-500 hover:border-primary-500 transition-colors shadow-sm cursor-pointer"
+                            className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--accent-hover)] hover:border-[var(--accent)] transition-colors shadow-sm cursor-pointer"
                             title="Edit Row"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -697,7 +696,7 @@ export default function Results() {
                           </button>
                           <button
                             onClick={(e) => { e.stopPropagation(); handleGenerateReport(row); }}
-                            className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-success-500 hover:border-success-500 transition-colors shadow-sm cursor-pointer"
+                            className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--success)] hover:border-[var(--success)] transition-colors shadow-sm cursor-pointer"
                             title="Generate Report"
                           >
                             <FileText className="w-3.5 h-3.5" />
@@ -706,7 +705,7 @@ export default function Results() {
                         </div>
                       </td>
                       {visibleHeaders.map((h, colIndex) => (
-                        <td key={colIndex} data-essential={isControlHeader(h) ? 'control' : h.trim().toUpperCase() === 'STATUS' ? 'status' : undefined} className={`px-3 py-1.5 text-xs text-[var(--text-primary)] border border-[var(--border-subtle)] whitespace-nowrap max-w-[300px] truncate ${isSelected ? 'bg-[var(--bg-selected)]' : 'bg-[var(--bg-card)]'}`}>
+                        <td key={colIndex} data-essential={isControlHeader(h) ? 'control' : h.trim().toUpperCase() === 'STATUS' ? 'status' : undefined} className={`px-3 py-1.5 text-xs text-[var(--text-primary)] border border-[var(--border-subtle)] whitespace-nowrap max-w-[300px] truncate ${isSelected ? 'bg-[var(--bg-selected)]' : 'bg-[var(--bg-card)]'} ${/\bOOS\b/i.test(String(row[h] ?? '')) ? 'ul-cell--oos' : ''}`}>
                           {row[h] !== undefined && row[h] !== null && String(row[h]).trim() !== '' ? String(row[h]) : '-'}
                         </td>
                       ))}
@@ -737,14 +736,14 @@ export default function Results() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setEditingRow(null)}
-              className="absolute inset-0 bg-black/60"
+              className="ul-scrim absolute inset-0"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               ref={dialogRef} role="dialog" aria-modal="true" aria-label="Edit record"
-              className="relative w-full max-w-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+              className="relative w-full max-w-2xl ul-panel ul-reports-dialog shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
             >
               <div className="flex items-center justify-between p-6 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]">
                 <div>
@@ -858,7 +857,7 @@ export default function Results() {
                         className={`w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] text-sm transition-colors
                           ${isReadOnly 
                             ? 'bg-[var(--bg-card)] text-[var(--text-muted)] cursor-not-allowed' 
-                            : 'bg-[var(--bg-input)] text-[var(--text-primary)] focus:border-primary-500 focus:ring-1 focus:ring-primary-500'
+                            : 'bg-[var(--bg-input)] text-[var(--text-primary)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]'
                           }`}
                       />
                     </div>
@@ -870,7 +869,7 @@ export default function Results() {
                 <button
                   onClick={() => setEditingRow(null)}
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-xl font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-colors"
+                  className="ul-btn ul-btn--ghost px-6 font-bold"
                 >
                   Cancel
                 </button>
@@ -878,7 +877,7 @@ export default function Results() {
                   onClick={handleSaveEdit}
                   loading={isSaving}
                   icon={<Save className="w-4 h-4" />}
-                  className="px-8 py-2.5 rounded-xl font-bold bg-primary-500 text-white hover:bg-primary-600 shadow-lg shadow-primary-500/20"
+                  className="ul-btn ul-btn--primary px-8 font-bold"
                 >
                   Save to Sheet
                 </Button>
@@ -897,7 +896,7 @@ export default function Results() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeReportPrompt}
-              className="absolute inset-0 bg-black/60"
+              className="ul-scrim absolute inset-0"
             />
             <motion.form
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -905,7 +904,7 @@ export default function Results() {
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               ref={reportDialogRef} role="dialog" aria-modal="true" aria-labelledby="report-prompt-title"
               onSubmit={submitReport}
-              className="relative w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+              className="relative w-full max-w-md ul-panel ul-reports-dialog shadow-2xl overflow-hidden flex flex-col"
             >
               <div className="p-6 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]">
                 <h2 id="report-prompt-title" className="text-xl font-bold text-[var(--text-primary)]">Report Details</h2>
@@ -924,7 +923,7 @@ export default function Results() {
                       value={reportForm[key]}
                       onChange={(e) => setReportForm(form => ({ ...form, [key]: e.target.value }))}
                       disabled={isGenerating}
-                      className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] text-sm bg-[var(--bg-input)] text-[var(--text-primary)] focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-colors"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] text-sm bg-[var(--bg-input)] text-[var(--text-primary)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)] transition-colors"
                     />
                   </div>
                 ))}
@@ -934,7 +933,7 @@ export default function Results() {
                   type="button"
                   onClick={closeReportPrompt}
                   disabled={isGenerating}
-                  className="px-6 py-2.5 rounded-xl font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-colors"
+                  className="ul-btn ul-btn--ghost px-6 font-bold"
                 >
                   Cancel
                 </button>
@@ -942,7 +941,7 @@ export default function Results() {
                   type="submit"
                   loading={isGenerating}
                   icon={<FileText className="w-4 h-4" />}
-                  className="px-8 py-2.5 rounded-xl font-bold bg-primary-500 text-white hover:bg-primary-600 shadow-lg shadow-primary-500/20"
+                  className="ul-btn ul-btn--primary px-8 font-bold"
                 >
                   Generate
                 </Button>

@@ -1,6 +1,6 @@
 import PageIntro from '../components/ui/PageIntro';
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   FlaskConical,
@@ -16,7 +16,6 @@ import {
 import MultiSelect from '../components/ui/MultiSelect';
 import Header from '../components/Layout/Header';
 import { useToast } from '../components/ui/Toast';
-import { useTheme } from '../hooks/useTheme';
 import { fetchActiveIncubationsFromSheet } from '../utils/api';
 
 type IncubationCategory = 'Priority 1' | 'Priority 2' | 'Final';
@@ -47,8 +46,18 @@ interface IncubationTask {
   size?: string;
 }
 
+// Groups an already date-sorted list into due-date runs for the timeline.
+function groupByDueDate(list: IncubationTask[]) {
+  return list.reduce<{ key: string; label: string; items: IncubationTask[] }[]>((groups, task) => {
+    const key = task.dueDate.toDateString();
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push(task);
+    else groups.push({ key, label: task.dueDate.toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }), items: [task] });
+    return groups;
+  }, []);
+}
+
 export default function Incubation() {
-  const { theme, setTheme } = useTheme();
   const [tasks, setTasks] = useState<IncubationTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
@@ -74,7 +83,7 @@ export default function Incubation() {
       history.forEach((entry) => {
         const baseDateStr = entry.dateAnalyzed || entry.dateSampled || entry.submittedAt;
         if (!baseDateStr) return;
-        
+
         const baseDate = new Date(baseDateStr);
         if (isNaN(baseDate.getTime())) return;
 
@@ -89,26 +98,26 @@ export default function Incubation() {
         const calculateStatus = (dueDate: Date) => {
           const diffTime = dueDate.getTime() - today.getTime();
           const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          
+
           let status: 'due-today' | 'overdue' | 'upcoming' = 'upcoming';
           if (diffDays === 0) status = 'due-today';
           if (diffDays < 0) status = 'overdue';
-          
+
           return { status, daysRemaining: diffDays };
         };
 
         const createTask = (
-          readingName: string, 
-          daysToAdd: number, 
-          icon: any, 
-          colorClass: string, 
+          readingName: string,
+          daysToAdd: number,
+          icon: any,
+          colorClass: string,
           bgClass: string,
           category: IncubationCategory,
           filterTab: FilterTab
         ) => {
           const dueDate = addDays(baseDate, daysToAdd);
           const { status, daysRemaining } = calculateStatus(dueDate);
-          
+
           // Notification logic: auto-clears >3 days past due
           if (daysRemaining < -3) return;
 
@@ -140,27 +149,27 @@ export default function Incubation() {
 
         // Identify Sample Type for Tabs and logic
         const sName = (entry.sampleName || '').toLowerCase();
-        
+
         if (entry.sampleType === 'ENVI') {
-          createTask('Final (2D)', 2, FlaskConical, 'text-emerald-500', 'bg-emerald-500/10', 'Final', 'Envi Swabs');
+          createTask('Final (2D)', 2, FlaskConical, 'ul-cat--envi', 'ul-cat--envi', 'Final', 'Envi Swabs');
         } else if (entry.sampleType === 'WATER') {
-          createTask('Reading (14th)', 14, Droplets, 'text-indigo-500', 'bg-indigo-500/10', 'Final', 'Water Samples');
+          createTask('Reading (14th)', 14, Droplets, 'ul-cat--water', 'ul-cat--water', 'Final', 'Water Samples');
         } else if (entry.sampleType === 'AIR') {
           // Leave it empty unless they specify.
         } else if (entry.sampleType === 'RawMats') {
           let filterTab: FilterTab = 'Raw Materials';
           if (entry.rawMatsType === 'FG' || entry.rawMatsType === 'CUC') filterTab = 'Finished Goods (FG)';
           if (entry.rawMatsType === 'SFG') filterTab = 'Semi-Finished Goods (SFG)';
-          
+
           const isFabCon = sName.includes('fabcon') || sName.includes('fabric conditioner') || sName.includes('fabric');
-          
+
           if (isFabCon) {
-            createTask('Indicative (5D)', 5, Package, 'text-violet-500', 'bg-violet-500/10', 'Priority 2', filterTab);
-            createTask('Final (7D)', 7, Package, 'text-purple-500', 'bg-purple-500/10', 'Final', filterTab);
+            createTask('Indicative (5D)', 5, Package, 'ul-cat--rm', 'ul-cat--rm', 'Priority 2', filterTab);
+            createTask('Final (7D)', 7, Package, 'ul-cat--rm', 'ul-cat--rm', 'Final', filterTab);
           } else {
             // Surf Liquid, Raw Materials, and any others
-            createTask('Indicative (3D)', 3, Package, 'text-fuchsia-500', 'bg-fuchsia-500/10', 'Priority 1', filterTab);
-            createTask('Final (7D)', 7, Package, 'text-pink-500', 'bg-pink-500/10', 'Final', filterTab);
+            createTask('Indicative (3D)', 3, Package, 'ul-cat--rm', 'ul-cat--rm', 'Priority 1', filterTab);
+            createTask('Final (7D)', 7, Package, 'ul-cat--rm', 'ul-cat--rm', 'Final', filterTab);
           }
         }
       });
@@ -184,13 +193,13 @@ export default function Incubation() {
 
   // Categorized tasks for top panels (Only Due Today)
   const dueTodayBase = tasks.filter(t => t.status === 'due-today' && (activeTab === 'All' || t.filterTab === activeTab));
-  
+
   const uniqueAnalysts = Array.from(new Set(dueTodayBase.map(t => t.analyzedBy))).sort();
-  
-  const dueTodayFiltered = dueTodayBase.filter(t => 
+
+  const dueTodayFiltered = dueTodayBase.filter(t =>
     selectedAnalysts.length === 0 || selectedAnalysts.includes('All') || selectedAnalysts.includes(t.analyzedBy)
   );
-  
+
   const priority1 = dueTodayFiltered.filter(t => t.category === 'Priority 1');
   const priority2 = dueTodayFiltered.filter(t => t.category === 'Priority 2');
   const finals = dueTodayFiltered.filter(t => t.category === 'Final');
@@ -201,66 +210,72 @@ export default function Incubation() {
   const queueTasks = filteredTasks.filter(t => t.status !== 'overdue' && t.status !== 'due-today');
 
   const TaskCard = ({ task, isOverdue = false }: { task: IncubationTask, isOverdue?: boolean }) => {
-    // Determine priority color
-    let badgeColor = 'bg-[var(--bg-hover)] text-[var(--text-secondary)] border-[var(--border-subtle)]';
     let badgeText: string = task.category;
-    if (task.category === 'Priority 1') { badgeColor = 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20'; badgeText = 'Day 3'; }
-    if (task.category === 'Priority 2') { badgeColor = 'bg-orange-500/10 text-orange-500 border-orange-500/20'; badgeText = 'Day 5'; }
-    if (task.category === 'Final') { badgeColor = 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'; badgeText = 'Final'; }
+    if (task.category === 'Priority 1') badgeText = 'Day 3';
+    if (task.category === 'Priority 2') badgeText = 'Day 5';
+    if (task.category === 'Final') badgeText = 'Final';
+
+    // Timing badge: overdue > due today > tomorrow
+    let timing: { tone: string; label: string } | null = null;
+    if (isOverdue) timing = { tone: 'critical', label: `Overdue ${Math.abs(task.daysRemaining)}D` };
+    else if (task.daysRemaining === 0) timing = { tone: 'warning', label: 'Due today' };
+    else if (task.daysRemaining === 1) timing = { tone: 'info', label: 'Tomorrow' };
 
     return (
-      <div 
-        className={`p-3.5 rounded-xl border flex items-center justify-between group shadow-sm animate-fade-in
-        ${isOverdue ? 'bg-danger-500/5 border-danger-500/20 hover:border-danger-500/40' : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}`}>
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-[var(--bg-app)] border border-[var(--border-subtle)]`}>
-            <task.icon className={`w-4 h-4 ${task.colorClass}`} />
+      <div className={`ul-row group ${isOverdue ? 'ul-row--overdue' : ''}`}>
+        <div className="ul-row__main">
+          <div className={`ul-row__icon ${task.colorClass}`}>
+            <task.icon className="w-4 h-4" aria-hidden="true" />
           </div>
-          <div className="min-w-0 py-0.5">
-            <div className="flex items-center gap-2 mb-1">
-              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${badgeColor}`}>
-                {badgeText}
-              </span>
-              <p className="text-sm font-medium text-[var(--text-primary)] font-mono truncate">
-                {task.controlNumber}
-              </p>
+          <div className="min-w-0">
+            <div className="ul-row__head">
+              <span className="ul-badge ul-badge--neutral">{badgeText}</span>
+              <p className="ul-row__control">{task.controlNumber}</p>
             </div>
-            <p className="text-xs font-medium text-[var(--text-secondary)] truncate mb-1">
+            <p className="ul-row__name">
               {task.sampleName ? `${task.sampleName} - ` : ''}{task.readingName}
             </p>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] text-[var(--text-muted)] font-medium">
-                {task.analyzedBy} &bull; {new Date(task.dueDate.getTime() - task.daysRemaining * 86400000 - (task.readingName.includes('2D') || task.readingName.includes('2nd') ? 2 : task.readingName.includes('3D') ? 3 : task.readingName.includes('5D') ? 5 : task.readingName.includes('7D') || task.readingName.includes('7th') ? 7 : task.readingName.includes('14') ? 14 : 0) * 86400000).toLocaleDateString()}
-              </span>
-            </div>
+            <p className="ul-row__meta">
+              {task.analyzedBy} &bull; {new Date(task.dueDate.getTime() - task.daysRemaining * 86400000 - (task.readingName.includes('2D') || task.readingName.includes('2nd') ? 2 : task.readingName.includes('3D') ? 3 : task.readingName.includes('5D') ? 5 : task.readingName.includes('7D') || task.readingName.includes('7th') ? 7 : task.readingName.includes('14') ? 14 : 0) * 86400000).toLocaleDateString()}
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 flex-shrink-0 pl-2">
-          {isOverdue && (
-            <div className="flex flex-col items-end">
-              <span className="text-[11px] font-semibold text-danger-500 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" /> OVERDUE ({Math.abs(task.daysRemaining)}D)
+        <div className="ul-row__aside">
+          {timing && (
+            <div className="flex flex-col items-end gap-1">
+              <span className={`ul-badge ul-badge--${timing.tone}`}>
+                {isOverdue && <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />}
+                {timing.label}
               </span>
-              {Math.abs(task.daysRemaining) === 3 && (
-                <span className="text-[10px] text-danger-500/70 mt-0.5">Auto-removing in &lt;24h</span>
+              {isOverdue && Math.abs(task.daysRemaining) === 3 && (
+                <span className="ul-row__hint">Auto-removing in &lt;24h</span>
               )}
             </div>
           )}
-          <div className="flex items-center gap-2 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
-            <button aria-label={`Open results for ${task.controlNumber}`} onClick={() => {
-              let tab = 'ENVI';
-              if (task.filterTab === 'Water Samples') tab = 'WATER';
-              else if (['Raw Materials', 'Semi-Finished Goods (SFG)', 'Finished Goods (FG)'].includes(task.filterTab)) tab = 'RawMats';
-              else if (task.filterTab === 'Air Monitoring') tab = 'AIR';
-              navigate(`/results?tab=${tab}&search=${encodeURIComponent(task.controlNumber)}`);
-            }} className="p-2 hover:bg-[var(--bg-hover)] rounded-full text-[var(--text-muted)] hover:text-emerald-500 transition-colors cursor-pointer">
-              <CheckCircle2 className="w-5 h-5" />
-            </button>
-          </div>
+          <button aria-label={`Open results for ${task.controlNumber}`} onClick={() => {
+            let tab = 'ENVI';
+            if (task.filterTab === 'Water Samples') tab = 'WATER';
+            else if (['Raw Materials', 'Semi-Finished Goods (SFG)', 'Finished Goods (FG)'].includes(task.filterTab)) tab = 'RawMats';
+            else if (task.filterTab === 'Air Monitoring') tab = 'AIR';
+            navigate(`/results?tab=${tab}&search=${encodeURIComponent(task.controlNumber)}`);
+          }} className="ul-icon-btn ul-row__open">
+            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+          </button>
         </div>
       </div>
     );
   };
+
+  const TaskTimeline = ({ list, isOverdue = false }: { list: IncubationTask[], isOverdue?: boolean }) => (
+    <>
+      {groupByDueDate(list).map(group => (
+        <section key={group.key} className="ul-tl__group" aria-label={group.label}>
+          <h4 className="ul-tl__day"><time dateTime={group.key}>{group.label}</time></h4>
+          {group.items.map(t => <TaskCard key={t.id} task={t} isOverdue={isOverdue} />)}
+        </section>
+      ))}
+    </>
+  );
 
   const generateReportText = (dayTasks: IncubationTask[], day: number) => {
     const hour = new Date().getHours();
@@ -288,22 +303,22 @@ export default function Incubation() {
 
       const typePrefix = type ? `${type}: ` : '';
       const sizeSuffix = task.size ? `, ${task.size}` : '';
-      
+
       text += `${index + 1}. ${typePrefix}${task.sampleName}${sizeSuffix}\n`;
-      
+
       if (task.batchNumber) {
         text += `Batch #: ${task.batchNumber}\n`;
       }
-      
+
       text += `APC: ${task.apc || 'N/A'}\n`;
       text += `MY: ${task.my || 'N/A'}\n`;
-      
+
       // Force Remarks to "Pass" if indicativeRemarks contains passed/pass, etc. Or just output as is.
       // In the example it's "Remarks: Pass". We will output exactly what the sheet has, but if it's "PASSED" we can format it as "Pass" if desired, but better to keep exactly what's there or normalize capitalization.
       const rawRemarks = (task.indicativeRemarks || 'N/A').trim();
-      const formattedRemarks = rawRemarks.toUpperCase() === 'PASSED' ? 'Pass' : 
-                               rawRemarks.toUpperCase() === 'PASS' ? 'Pass' : 
-                               rawRemarks.toUpperCase() === 'FAILED' ? 'Fail' : 
+      const formattedRemarks = rawRemarks.toUpperCase() === 'PASSED' ? 'Pass' :
+                               rawRemarks.toUpperCase() === 'PASS' ? 'Pass' :
+                               rawRemarks.toUpperCase() === 'FAILED' ? 'Fail' :
                                rawRemarks.toUpperCase() === 'FAIL' ? 'Fail' : rawRemarks;
 
       text += `Remarks: ${formattedRemarks}\n\n`;
@@ -315,7 +330,7 @@ export default function Incubation() {
 
   const handleCopyReport = (dayTasks: IncubationTask[], day: number) => {
     const text = generateReportText(dayTasks, day);
-    
+
     navigator.clipboard.writeText(text)
       .then(() => showToast('success', 'Copied!', `Day ${day} report copied to clipboard.`))
       .catch(() => showToast('error', 'Error', 'Failed to copy to clipboard.'));
@@ -330,13 +345,13 @@ export default function Incubation() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text }),
       });
-      
+
       const data = await response.json();
-      
+
       if (!response.ok) {
         throw new Error(data.error || 'Failed to send to Telegram');
       }
-      
+
       showToast('success', 'Sent!', `Day ${day} report sent to Telegram successfully.`);
     } catch (e: any) {
       console.error('Telegram send error:', e);
@@ -345,26 +360,27 @@ export default function Incubation() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent">
-      <Header theme={theme} onSetTheme={setTheme} title="Incubations" />
-      
+    <div className="ul-page-incubation min-h-screen">
+      <Header title="Incubations" />
+
       <div className="lab-page-content px-4 lg:px-6 py-4 max-w-[1400px] mx-auto space-y-6">
         <PageIntro title="Keep every reading on time" description="Review due, overdue, and upcoming incubation readings across sample categories." kind="incubation" />
-        
+
         {/* Top Controls */}
-        <div className="flex flex-col gap-5">
+        <div className="ul-inc-controls">
           <div className="flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-[var(--text-muted)]">Assume Date:</span>
+              <label htmlFor="incubation-assume-date" className="ul-toolbar__label">Assume Date:</label>
               <input
+                id="incubation-assume-date"
                 type="date"
                 value={reportDate}
                 onChange={(e) => setReportDate(e.target.value)}
-                className="px-3 py-1.5 bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-xl text-sm font-medium text-[var(--text-primary)] focus:outline-none focus:border-primary-500 transition-colors"
+                className="ul-field ul-inc-date"
               />
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-[var(--text-muted)]">Filter Analyst:</span>
+              <span className="ul-toolbar__label">Filter Analyst:</span>
               <MultiSelect
                 values={selectedAnalysts}
                 onChange={setSelectedAnalysts}
@@ -378,21 +394,19 @@ export default function Incubation() {
           </div>
 
           {/* Universal Filter Tabs */}
-          <div className="flex items-center p-1 gap-1 overflow-x-auto hide-scrollbar bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl w-max max-w-full">
+          <div className="ul-seg" role="group" aria-label="Filter by sample category">
             {tabs.map(tab => (
               <button
                 key={tab}
+                type="button"
+                aria-pressed={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
-                className={`relative whitespace-nowrap px-4 py-1.5 text-xs font-semibold transition-colors duration-200 cursor-pointer rounded-xl
-                  ${activeTab === tab 
-                    ? 'text-white' 
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
+                className={`ul-seg__btn ${activeTab === tab ? 'ul-seg__btn--active' : ''}`}
               >
                 {activeTab === tab && (
                   <motion.div
                     layoutId="active-tab"
-                    className="absolute inset-0 bg-primary-500 rounded-xl shadow-sm"
+                    className="ul-seg__thumb"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
@@ -404,121 +418,125 @@ export default function Incubation() {
 
         {/* Top Priority Panels */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="glass rounded-2xl p-4 border flex flex-col h-full max-h-[400px]">
-            <div className="flex items-start justify-between mb-4">
+          <section className="ul-panel ul-inc-panel" aria-labelledby="inc-p1-title">
+            <div className="ul-inc-panel__head">
               <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-1">Priority 1: 3rd Day Indicative Readings</h3>
-                <p className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wider">(Due Today)</p>
+                <h3 id="inc-p1-title" className="ul-inc-panel__title">Priority 1: 3rd Day Indicative Readings</h3>
+                <p className="ul-inc-panel__sub">(Due Today)</p>
               </div>
-              <div className="flex items-center gap-2">
-                <button 
+              <div className="ul-inc-panel__actions">
+                <button
+                  type="button"
                   onClick={() => handleCopyReport(priority1, 3)}
-                  className="text-[10px] font-semibold text-cyan-500 bg-cyan-500/10 px-2.5 py-1.5 rounded-lg hover:bg-cyan-500/20 transition-colors cursor-pointer border border-cyan-500/20"
+                  className="ul-btn ul-btn--secondary ul-btn--xs"
                   title="Copy Day 3 Report"
                 >
                   Copy Report
                 </button>
-                <button 
+                <button
+                  type="button"
                   onClick={() => handleSendTelegram(priority1, 3)}
-                  className="text-[10px] font-semibold text-blue-500 bg-blue-500/10 px-2.5 py-1.5 rounded-lg hover:bg-blue-500/20 transition-colors cursor-pointer border border-blue-500/20 flex items-center gap-1.5"
+                  className="ul-btn ul-btn--primary ul-btn--xs"
                   title="Send Day 3 Report to Telegram"
                 >
-                  <Send className="w-3 h-3" />
+                  <Send className="w-3 h-3" aria-hidden="true" />
                   Send
                 </button>
               </div>
             </div>
-            <div className="text-3xl font-bold text-cyan-500 mb-4">{priority1.length}</div>
-            <div className="space-y-2 flex-1 overflow-y-auto pr-1 custom-scrollbar">
-              {priority1.map(t => <TaskCard key={t.id} task={t} />)}
+            <div className="ul-inc-count ul-inc-count--p1" aria-label={`${priority1.length} due`}>{priority1.length}</div>
+            <div className="ul-inc-list custom-scrollbar">
+              <TaskTimeline list={priority1} />
             </div>
-          </div>
-          
-          <div className="glass rounded-2xl p-4 border flex flex-col h-full max-h-[400px]">
-            <div className="flex items-start justify-between mb-4">
+          </section>
+
+          <section className="ul-panel ul-inc-panel" aria-labelledby="inc-p2-title">
+            <div className="ul-inc-panel__head">
               <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-1">Priority 2: 5th Day Indicative Readings</h3>
-                <p className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wider">(Due Today)</p>
+                <h3 id="inc-p2-title" className="ul-inc-panel__title">Priority 2: 5th Day Indicative Readings</h3>
+                <p className="ul-inc-panel__sub">(Due Today)</p>
               </div>
-              <div className="flex items-center gap-2">
-                <button 
+              <div className="ul-inc-panel__actions">
+                <button
+                  type="button"
                   onClick={() => handleCopyReport(priority2, 5)}
-                  className="text-[10px] font-semibold text-orange-500 bg-orange-500/10 px-2.5 py-1.5 rounded-lg hover:bg-orange-500/20 transition-colors cursor-pointer border border-orange-500/20"
+                  className="ul-btn ul-btn--secondary ul-btn--xs"
                   title="Copy Day 5 Report"
                 >
                   Copy Report
                 </button>
-                <button 
+                <button
+                  type="button"
                   onClick={() => handleSendTelegram(priority2, 5)}
-                  className="text-[10px] font-semibold text-blue-500 bg-blue-500/10 px-2.5 py-1.5 rounded-lg hover:bg-blue-500/20 transition-colors cursor-pointer border border-blue-500/20 flex items-center gap-1.5"
+                  className="ul-btn ul-btn--primary ul-btn--xs"
                   title="Send Day 5 Report to Telegram"
                 >
-                  <Send className="w-3 h-3" />
+                  <Send className="w-3 h-3" aria-hidden="true" />
                   Send
                 </button>
               </div>
             </div>
-            <div className="text-3xl font-bold text-orange-500 mb-4">{priority2.length}</div>
-            <div className="space-y-2 flex-1 overflow-y-auto pr-1 custom-scrollbar">
-              {priority2.map(t => <TaskCard key={t.id} task={t} />)}
+            <div className="ul-inc-count ul-inc-count--p2" aria-label={`${priority2.length} due`}>{priority2.length}</div>
+            <div className="ul-inc-list custom-scrollbar">
+              <TaskTimeline list={priority2} />
             </div>
-          </div>
+          </section>
         </div>
 
         {/* Final & Multi-Stage Readings Panel */}
-        <div className="glass rounded-2xl p-4 border flex flex-col max-h-[400px]">
-            <div className="flex items-start justify-between mb-2">
-              <div>
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-1">Final & Multi-Stage Readings</h3>
-                <p className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wider">(Due Today)</p>
-              </div>
-            </div>
-            <div className="text-3xl font-bold text-emerald-500 mb-4">{finals.length}</div>
-            <div className="space-y-2 flex-1 overflow-y-auto pr-1 custom-scrollbar">
-              {finals.map(t => <TaskCard key={t.id} task={t} />)}
+        <section className="ul-panel ul-inc-panel ul-inc-panel--wide" aria-labelledby="inc-final-title">
+          <div className="ul-inc-panel__head">
+            <div>
+              <h3 id="inc-final-title" className="ul-inc-panel__title">Final & Multi-Stage Readings</h3>
+              <p className="ul-inc-panel__sub">(Due Today)</p>
             </div>
           </div>
+          <div className="ul-inc-count ul-inc-count--final" aria-label={`${finals.length} due`}>{finals.length}</div>
+          <div className="ul-inc-list custom-scrollbar">
+            <TaskTimeline list={finals} />
+          </div>
+        </section>
 
         {/* Bottom Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          
+
           {/* Categorized Queues */}
-          <div className="glass rounded-2xl p-5 border">
-            <h3 className="text-base font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-              <Filter className="w-4 h-4 text-[var(--text-muted)]" />
+          <section className="ul-panel ul-inc-panel" aria-labelledby="inc-queue-title">
+            <h3 id="inc-queue-title" className="ul-inc-panel__title ul-inc-panel__title--lg">
+              <Filter className="w-4 h-4" aria-hidden="true" />
               Categorized Queues (Selected Tab: {activeTab})
             </h3>
-            <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="ul-inc-list ul-inc-list--tall custom-scrollbar">
               {loading ? (
-                <div className="text-sm text-[var(--text-muted)] p-4 text-center">Loading live data from Google Sheets...</div>
+                <div className="ul-inc-empty">Loading live data from Google Sheets...</div>
               ) : queueTasks.length === 0 ? (
-                <div className="text-sm text-[var(--text-muted)] p-4 text-center border border-dashed border-[var(--border-subtle)] rounded-xl">
+                <div className="ul-inc-empty">
                   No upcoming readings in this category.
                 </div>
-              ) : queueTasks.map(t => <TaskCard key={t.id} task={t} />)}
+              ) : <TaskTimeline list={queueTasks} />}
             </div>
-          </div>
+          </section>
 
           {/* Overdue Notification Intelligence */}
-          <div className="glass bg-danger-500/5 rounded-2xl p-5 border border-danger-500/20">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-danger-500" />
+          <section className="ul-panel ul-panel--critical ul-inc-panel" aria-labelledby="inc-overdue-title">
+            <div className="ul-inc-panel__head">
+              <h3 id="inc-overdue-title" className="ul-inc-panel__title ul-inc-panel__title--lg ul-inc-panel__title--critical">
+                <AlertCircle className="w-4 h-4" aria-hidden="true" />
                 Overdue Notification Intelligence
               </h3>
               <div className="text-right">
-                <p className="text-xs font-semibold text-danger-500">Overdue {overdueTasks.length}</p>
-                <p className="text-[10px] text-danger-500/70 mt-0.5">Autoclears &gt;3 days past due</p>
+                <p className="ul-inc-overdue-count">Overdue {overdueTasks.length}</p>
+                <p className="ul-inc-panel__sub">Autoclears &gt;3 days past due</p>
               </div>
             </div>
-            <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="ul-inc-list ul-inc-list--tall custom-scrollbar">
               {overdueTasks.length === 0 ? (
-                <div className="text-sm text-[var(--text-muted)] p-4 text-center border border-dashed border-[var(--border-subtle)] rounded-xl opacity-70">
+                <div className="ul-inc-empty">
                   No overdue readings! Great job.
                 </div>
-              ) : overdueTasks.map(t => <TaskCard key={t.id} task={t} isOverdue={true} />)}
+              ) : <TaskTimeline list={overdueTasks} isOverdue={true} />}
             </div>
-          </div>
+          </section>
 
         </div>
       </div>

@@ -10,7 +10,7 @@ export default function OfflineBanner({ visible }: { visible: boolean }) {
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className="bg-warning-500 text-white overflow-hidden"
+          className="ul-offline overflow-hidden"
         >
           <div className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium">
             <WifiOff className="w-4 h-4" />

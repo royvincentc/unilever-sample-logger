@@ -83,34 +83,34 @@ export default function RawMatsForm({ catalog, onSubmit, onBack }: RawMatsFormPr
           <div className="flex items-center gap-3">
             <span className="lab-sample-marker rawmats" aria-hidden="true">RM</span>
             <div>
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">RawMats, FG & SFG</h3>
+              <h3 className="ul-form-title">RawMats, FG & SFG</h3>
               <p className="text-sm text-[var(--text-secondary)]">Raw materials & finished goods</p>
             </div>
           </div>
         </motion.div>
 
         {/* Date & Time */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Collection Info</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Collection Info</h4>
+          <div className="ul-form-grid">
             <DatePicker label="Date Received / Sampled" value={form.dateSampled} onChange={(v) => setForm({ ...form, dateSampled: v })} required />
             <TimePicker label="Time" value={form.timeSampled} onChange={(v) => setForm({ ...form, timeSampled: v })} required />
           </div>
         </motion.div>
 
         {/* RFAF, Batch # */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Reference</h4>
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Reference</h4>
           <RadioGroup label="RFAF" value={form.rfaf} options={catalog.rfaf} onChange={(v) => setForm({ ...form, rfaf: v })} required />
           <TextInput label="Batch #" value={form.batchNo} onChange={(v) => setForm({ ...form, batchNo: v, mixingBatchNo: v })} placeholder="e.g. LP01 010526 or 1401262A21" />
         </motion.div>
 
         {/* Type, Sample, Unit, Quantity & Source */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Sample Details</h4>
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Sample Details</h4>
           <RadioGroup label="Type" value={form.type} options={RAWMATS_TYPES} onChange={(v) => setForm({ ...form, type: v as RawMatsType })} required />
           <ComboBox label="Sample" value={form.sample} options={catalog.rawSamples} onChange={(v) => setForm({ ...form, sample: v })} placeholder="Select sample..." required />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="ul-form-grid">
             <TextInput label="Unit" value={form.unit || '120 mL'} onChange={(v) => setForm({ ...form, unit: v })} placeholder="e.g. 120 mL, 25 mL, 40 mL, 2.5 L" />
             <TextInput label="Quantity" value={form.qty || '1'} onChange={(v) => setForm({ ...form, qty: v })} placeholder="e.g. 1, 12, 6" />
           </div>
@@ -118,9 +118,9 @@ export default function RawMatsForm({ catalog, onSubmit, onBack }: RawMatsFormPr
         </motion.div>
 
         {/* Personnel & Status */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Details</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Details</h4>
+          <div className="ul-form-grid">
             <ComboBox label="Received / Sampled By" value={form.receivedBy} options={lists.rawReceiver} onChange={(v) => setForm({ ...form, receivedBy: v })} required />
             <DatePicker label="Date Analyzed" value={form.dateAnalyzed} onChange={(v) => setForm({ ...form, dateAnalyzed: v })} />
             <ComboBox label="Analyzed By" value={form.analyzedBy} options={lists.rawAnalyst} onChange={(v) => setForm({ ...form, analyzedBy: v })} />
@@ -133,10 +133,7 @@ export default function RawMatsForm({ catalog, onSubmit, onBack }: RawMatsFormPr
               onChange={(e) => setForm({ ...form, remarks: e.target.value })}
               placeholder="Optional remarks or notes..."
               rows={3}
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)]
-                         text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]
-                         focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500
-                         transition-all duration-200 resize-none"
+              className="ul-field w-full px-4 py-3 resize-none"
             />
           </div>
         </motion.div>

@@ -10,7 +10,7 @@ const dashboard = async (page: Page) => {
 };
 
 test.describe('desktop', () => {
-  test('dashboard links, sync and theme keep working', async ({ page }) => {
+  test('dashboard links and sync keep working', async ({ page }) => {
     await dashboard(page);
     const metrics = page.getByRole('region', { name: 'Lab overview' }).getByRole('link');
     await expect(metrics).toHaveCount(4);
@@ -26,8 +26,6 @@ test.describe('desktop', () => {
     await page.getByRole('button', { name: 'Simulate online' }).click();
     await expect(sync).toBeEnabled();
 
-    await page.getByRole('button', { name: 'Use dark theme' }).click();
-    await expect(page.getByRole('button', { name: 'Use dark theme' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     await metrics.nth(1).click();
@@ -38,7 +36,7 @@ test.describe('desktop', () => {
     await dashboard(page);
     const nav = page.getByRole('navigation', { name: 'Main navigation' });
     await expect(nav.getByRole('link')).toHaveCount(12);
-    await expect(nav.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     await nav.getByRole('link', { name: 'History' }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expect(nav.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');

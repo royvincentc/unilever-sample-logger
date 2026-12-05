@@ -1,0 +1,377 @@
+/* react-big-calendar base styles are pulled into this layer so the Calendar skin below wins. A plain TSX import is unlayered and would beat every layer. */
+@import "react-big-calendar/lib/css/react-big-calendar.css" layer(routes);
+
+@layer routes {
+  .ul-cat--envi { --cat: var(--cat-envi); }
+  .ul-cat--water { --cat: var(--cat-water); }
+  .ul-cat--air { --cat: var(--cat-air); }
+  .ul-cat--rm { --cat: var(--cat-rm); }
+
+  /* ---------- Shared on the three pages ---------- */
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) {
+    font-family: var(--font-sans);
+    color: var(--text-2);
+  }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-panel {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--lab-edge);
+    padding: 16px;
+  }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--line);
+    color: var(--text-1);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert > svg { flex-shrink: 0; }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert--warning { background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert--warning > svg { color: var(--warning); }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert--critical { background: var(--critical-bg); border-color: color-mix(in srgb, var(--critical) 45%, transparent); }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert--critical > svg { color: var(--critical); }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert--success { background: var(--success-bg); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-alert--success > svg { color: var(--success); }
+
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-btn--xs { min-height: 32px; padding: 0 12px; font-size: 0.75rem; }
+  :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) .ul-scrim { background: rgb(7 10 28 / 0.66); }
+
+  /* Segmented control: page tabs. Thumb is the animated pill behind the active label. */
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+  }
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg::-webkit-scrollbar { display: none; }
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg__btn {
+    position: relative;
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-2);
+    font: 600 0.8125rem / 1 var(--font-sans);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg__btn:hover { color: var(--text-1); }
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg__btn--active,
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg__btn--active:hover { color: var(--accent-ink); }
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg__thumb {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--cat, var(--accent));
+  }
+  :is(.ul-page-incubation, .ul-page-reports) .ul-seg__btn > span { position: relative; z-index: 1; }
+
+  /* ---------- Incubation ---------- */
+  .ul-page-incubation .ul-inc-controls { display: flex; flex-direction: column; gap: 20px; }
+  .ul-page-incubation .ul-toolbar__label { font-size: 0.875rem; font-weight: 600; color: var(--text-3); }
+  .ul-page-incubation .ul-inc-date { min-height: 40px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  .ul-page-incubation .ul-inc-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ul-page-incubation .ul-inc-panel__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 2px;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-1);
+  }
+  .ul-page-incubation .ul-inc-panel__title--lg { font-size: 1rem; margin-bottom: 12px; }
+  .ul-page-incubation .ul-inc-panel__title--critical { color: var(--critical); }
+  .ul-page-incubation .ul-inc-panel__sub {
+    margin: 0;
+    font: 600 0.6875rem / 1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+  }
+  .ul-page-incubation .ul-inc-panel__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ul-page-incubation .ul-inc-count {
+    margin: 4px 0 14px;
+    font-family: var(--font-mono);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-1);
+  }
+  .ul-page-incubation .ul-inc-count--p1 { color: var(--ice); }
+  .ul-page-incubation .ul-inc-count--p2 { color: var(--accent-hover); }
+  .ul-page-incubation .ul-inc-count--final { color: var(--success); }
+  .ul-page-incubation .ul-inc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .ul-page-incubation .ul-inc-list--tall { max-height: 440px; }
+  .ul-page-incubation .ul-inc-overdue-count { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--critical); font-variant-numeric: tabular-nums; }
+  .ul-page-incubation .ul-inc-empty {
+    padding: 16px;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--text-3);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-control);
+  }
+  .ul-page-incubation .ul-panel--critical { border-color: color-mix(in srgb, var(--critical) 40%, transparent); }
+
+  /* Timeline grouped by due date */
+  .ul-page-incubation .ul-tl__group { display: flex; flex-direction: column; gap: 8px; }
+  .ul-page-incubation .ul-tl__day {
+    margin: 0;
+    padding-left: 2px;
+    font: 600 0.6875rem / 1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ice);
+  }
+
+  .ul-page-incubation .ul-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+  .ul-page-incubation .ul-row:hover { border-color: var(--line-strong); }
+  .ul-page-incubation .ul-row--overdue {
+    background: var(--critical-bg);
+    border-color: color-mix(in srgb, var(--critical) 40%, transparent);
+    box-shadow: inset 3px 0 0 var(--critical);
+  }
+  .ul-page-incubation .ul-row__main { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+  .ul-page-incubation .ul-row__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    color: var(--cat, var(--text-2));
+  }
+  .ul-page-incubation .ul-row__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .ul-page-incubation .ul-row__control {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .ul-page-incubation .ul-row__name {
+    margin: 0 0 2px;
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ul-page-incubation .ul-row__meta {
+    margin: 0;
+    font: 500 0.75rem / 1.4 var(--font-mono);
+    color: var(--text-3);
+  }
+  .ul-page-incubation .ul-row__aside { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .ul-page-incubation .ul-row__hint { font-size: 0.6875rem; color: var(--critical); }
+  .ul-page-incubation .ul-row__open { color: var(--text-3); }
+  .ul-page-incubation .ul-row__open:hover { color: var(--success); }
+  .ul-page-incubation .ul-row__open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Reports ---------- */
+  .ul-page-reports .ul-reports-check { width: 16px; height: 16px; accent-color: var(--accent); }
+  .ul-page-reports .ul-reports-search { padding-left: 38px; }
+  .ul-page-reports .ul-reports-panel { margin-bottom: 24px; padding: 0; }
+  .ul-page-reports .ul-reports-dialog h2,
+  .ul-page-reports .ul-reports-dialog h3 { font-family: var(--font-display); }
+  .ul-page-reports thead th {
+    background: var(--surface-2);
+    font: 600 0.6875rem / 1.2 var(--font-mono);
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+    border-color: var(--line);
+  }
+  .ul-page-reports tbody td { font-variant-numeric: tabular-nums; border-color: var(--line); }
+  .ul-page-reports .ul-row--selected td {
+    box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+  }
+  .ul-page-reports .ul-row--selected td:first-child { box-shadow: inset 3px 0 0 var(--accent), inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent); }
+  .ul-page-reports .ul-cell--oos {
+    color: var(--critical);
+    font-weight: 700;
+    background: var(--critical-bg);
+  }
+
+  /* ---------- Calendar ---------- */
+  .ul-page-calendar .ul-cal-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .ul-page-calendar .ul-cal-panel { padding: 16px; }
+  .ul-page-calendar .ul-cal-legend__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 0.75rem / 1 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .ul-page-calendar .ul-cal-swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--cat); }
+  .ul-page-calendar .ul-cal-dialog h3 { font-family: var(--font-display); font-size: 1.125rem; }
+  .ul-page-calendar .ul-cal-bar { height: 6px; width: 100%; background: var(--cat); }
+
+  /* Event pill: tinted by category, text stays --text-1 for contrast */
+  .ul-page-calendar .ul-cal-event {
+    display: block;
+    padding: 2px 6px;
+    margin: 1px 2px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-left: 3px solid var(--cat);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--cat) 22%, var(--surface-1));
+    color: var(--text-1);
+    font: 600 0.6875rem / 1.35 var(--font-sans);
+  }
+
+  .ul-page-calendar .rbc-calendar { font-family: var(--font-sans); color: var(--text-2); }
+  .ul-page-calendar .rbc-toolbar { flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .ul-page-calendar .rbc-toolbar-label { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--text-1); padding: 0; }
+  .ul-page-calendar .rbc-btn-group { display: inline-flex; gap: 6px; }
+  .ul-page-calendar .rbc-btn-group button {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font: 600 0.8125rem / 1 var(--font-sans);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .ul-page-calendar .rbc-btn-group button:hover { background: var(--surface-3); color: var(--text-1); }
+  .ul-page-calendar .rbc-btn-group button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ul-page-calendar .rbc-btn-group button.rbc-active,
+  .ul-page-calendar .rbc-btn-group button.rbc-active:hover {
+    background: var(--accent-fill);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .ul-page-calendar .rbc-month-view,
+  .ul-page-calendar .rbc-time-view,
+  .ul-page-calendar .rbc-agenda-view {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+  .ul-page-calendar .rbc-header {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+    border-left: 0;
+    font: 600 0.6875rem / 1.2 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    background: var(--surface-1);
+  }
+  .ul-page-calendar .rbc-header + .rbc-header { border-left: 1px solid var(--line); }
+  .ul-page-calendar .rbc-month-row + .rbc-month-row { border-top: 1px solid var(--line); }
+  .ul-page-calendar .rbc-day-bg + .rbc-day-bg { border-left: 1px solid var(--line); }
+  .ul-page-calendar .rbc-off-range-bg { background: transparent; }
+  .ul-page-calendar .rbc-off-range,
+  .ul-page-calendar .rbc-off-range .rbc-button-link { color: var(--text-3); }
+  .ul-page-calendar .rbc-today { background: var(--accent-soft); }
+  .ul-page-calendar .rbc-date-cell {
+    padding: 4px 8px;
+    font: 600 0.75rem / 1.4 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--text-2);
+  }
+  .ul-page-calendar .rbc-now .rbc-button-link { color: var(--ice); font-weight: 700; }
+  .ul-page-calendar .rbc-event {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .ul-page-calendar .rbc-event:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ul-page-calendar .rbc-selected .ul-cal-event { box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 4px var(--accent); }
+  .ul-page-calendar .rbc-show-more { color: var(--ice); font-weight: 600; font-size: 0.6875rem; }
+  .ul-page-calendar .rbc-overlay {
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-lg);
+  }
+  .ul-page-calendar .rbc-overlay-header { border-bottom: 1px solid var(--line); color: var(--text-1); }
+  .ul-page-calendar .rbc-agenda-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .ul-page-calendar .rbc-agenda-table thead th {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    font: 600 0.6875rem / 1.2 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    text-align: left;
+  }
+  .ul-page-calendar .rbc-agenda-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+  .ul-page-calendar .rbc-agenda-date-cell,
+  .ul-page-calendar .rbc-agenda-time-cell { font-family: var(--font-mono); color: var(--text-2); white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    .ul-page-calendar .rbc-month-view .rbc-date-cell { padding: 2px 4px; font-size: 0.6875rem; }
+    .ul-page-calendar .rbc-month-view .rbc-header { padding: 8px 2px; font-size: 0.5625rem; letter-spacing: 0.06em; }
+    .ul-page-calendar .ul-cal-event { padding: 1px 4px; border-left-width: 2px; font-size: 0.5625rem; }
+    .ul-page-calendar .rbc-toolbar-label { width: 100%; order: -1; text-align: center; }
+    .ul-page-incubation .ul-row { flex-wrap: wrap; }
+    .ul-page-incubation .ul-row__aside { width: 100%; justify-content: space-between; padding-left: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.ul-page-incubation, .ul-page-reports, .ul-page-calendar) :is(.ul-row, .ul-seg__btn, .ul-btn, .rbc-btn-group button) {
+      transition: none;
+    }
+  }
+}

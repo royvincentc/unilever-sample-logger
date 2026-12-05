@@ -128,6 +128,8 @@ export default function DatePicker({
         bottom: viewportHeight - rect.top + 6,
         left,
         width: panelWidth,
+        maxHeight: spaceAbove,
+        overflowY: 'auto',
         zIndex: 9999,
       });
     } else {
@@ -136,6 +138,8 @@ export default function DatePicker({
         top: rect.bottom + 6,
         left,
         width: panelWidth,
+        maxHeight: spaceBelow,
+        overflowY: 'auto',
         zIndex: 9999,
       });
     }
@@ -238,9 +242,9 @@ export default function DatePicker({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={controlId} className="block text-sm font-medium text-[var(--text-secondary)]">
+      <label htmlFor={controlId} className="ul-label">
         {label}
-        {required && <span className="text-danger-500 ml-0.5">*</span>}
+        {required && <span className="ul-required">*</span>}
       </label>
       <div className="relative">
         <button
@@ -249,16 +253,11 @@ export default function DatePicker({
           id={controlId} aria-label={label} aria-required={required} aria-expanded={open}
           onClick={() => setOpen(!open)}
           className={`
-            w-full flex items-center justify-between
-            bg-[var(--bg-input)] border border-[var(--border-color)]
-            rounded-xl px-4 py-3 text-left text-sm
-            transition-all duration-200 cursor-pointer
-            hover:border-[var(--color-primary-400)]
-            ${open ? 'border-primary-500 ring-3 ring-primary-500/15' : ''}
-            ${displayValue ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}
+            ul-field w-full flex items-center justify-between text-left text-sm
+            ${open ? 'ul-field--open' : ''}
           `}
         >
-          <span className="truncate">{displayValue || 'Select date...'}</span>
+          <span className={`truncate ${displayValue ? '' : 'text-[var(--text-3)]'}`}>{displayValue || 'Select date...'}</span>
           <Calendar className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" />
         </button>
 
@@ -284,8 +283,7 @@ export default function DatePicker({
                 exit={{ opacity: 0, y: -8, scale: 0.96 }}
                 transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
                 style={panelStyle}
-                className="rounded-xl border border-[var(--border-color)]
-                           bg-[var(--bg-card-solid)] shadow-xl overflow-hidden"
+                className="ul-popover overflow-hidden"
                 onTouchMove={(e) => e.stopPropagation()}
               >
                 {/* Header: month/year navigation */}
@@ -293,8 +291,7 @@ export default function DatePicker({
                   <button
                     type="button"
                     aria-label="Previous month" onClick={() => navigateMonth(-1)}
-                    className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-colors
-                               text-[var(--text-secondary)] cursor-pointer"
+                    className="ul-icon-btn"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -310,8 +307,7 @@ export default function DatePicker({
                   <button
                     type="button"
                     aria-label="Next month" onClick={() => navigateMonth(1)}
-                    className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-colors
-                               text-[var(--text-secondary)] cursor-pointer"
+                    className="ul-icon-btn"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -337,14 +333,8 @@ export default function DatePicker({
                               type="button"
                               onClick={() => selectYear(y)}
                               className={`
-                                py-2 text-sm rounded-lg transition-all duration-150 cursor-pointer
-                                ${
-                                  isSelected
-                                    ? 'bg-primary-500 text-white font-semibold shadow-sm'
-                                    : isCurrent
-                                      ? 'text-primary-500 font-medium hover:bg-[var(--bg-hover)]'
-                                      : 'text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-                                }
+                                ul-cell py-2 text-sm
+                                ${isSelected ? 'ul-cell--selected' : isCurrent ? 'ul-cell--today font-medium' : ''}
                               `}
                             >
                               {y}
@@ -415,18 +405,9 @@ export default function DatePicker({
                                   }}
                                   disabled={!isCurrentMonth}
                                   className={`
-                                    flex items-center justify-center min-h-11 w-full text-sm
-                                    rounded-lg transition-all duration-150
-                                    ${
-                                      isSelected
-                                        ? 'bg-primary-500 text-white font-semibold shadow-sm'
-                                        : isToday
-                                          ? 'ring-1.5 ring-primary-400 text-primary-500 font-medium'
-                                          : isCurrentMonth
-                                            ? 'text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer'
-                                            : 'text-[var(--text-muted)] opacity-30 cursor-default'
-                                    }
-                                    ${isCurrentMonth ? 'cursor-pointer' : ''}
+                                    ul-cell flex items-center justify-center min-h-11 w-full text-sm
+                                    ${isSelected ? 'ul-cell--selected' : isToday ? 'ul-cell--today font-medium' : ''}
+                                    ${isCurrentMonth ? '' : 'ul-cell--muted'}
                                   `}
                                 >
                                   {cell.day}
@@ -445,9 +426,7 @@ export default function DatePicker({
                             onChange(toDateString(today.year, today.month, today.day));
                             setOpen(false);
                           }}
-                          className="text-xs font-medium text-primary-500 hover:text-primary-600
-                                     px-3 py-1.5 rounded-lg hover:bg-primary-500/10
-                                     transition-colors cursor-pointer"
+                          className="ul-btn ul-btn--ghost text-xs font-medium px-3 py-1.5"
                         >
                           Today
                         </button>

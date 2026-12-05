@@ -67,16 +67,16 @@ export default function WaterForm({ sources, onSubmit, onBack }: WaterFormProps)
           <div className="flex items-center gap-3">
             <span className="lab-sample-marker water" aria-hidden="true">W</span>
             <div>
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">WATER Sample</h3>
+              <h3 className="ul-form-title">WATER Sample</h3>
               <p className="text-sm text-[var(--text-secondary)]">Process water logging</p>
             </div>
           </div>
         </motion.div>
 
         {/* Details */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Sample Details</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Sample Details</h4>
+          <div className="ul-form-grid">
             <DatePicker label="Date Sampled" value={form.dateSampled} onChange={(v) => setForm({ ...form, dateSampled: v })} required />
             <TimePicker label="Time Sampled" value={form.timeSampled} onChange={(v) => setForm({ ...form, timeSampled: v })} required />
             <Dropdown
@@ -91,9 +91,9 @@ export default function WaterForm({ sources, onSubmit, onBack }: WaterFormProps)
         </motion.div>
 
         {/* Analysis */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Analysis Info</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Analysis Info</h4>
+          <div className="ul-form-grid">
             <DatePicker label="Date Analyzed" value={form.dateAnalyzed} onChange={(v) => setForm({ ...form, dateAnalyzed: v })} />
             <ComboBox label="Analyzed By" value={form.analyzedBy} options={lists.waterAnalyst} onChange={(v) => setForm({ ...form, analyzedBy: v })} />
             <Dropdown label="Status" value={form.status} options={STATUS_OPTIONS} onChange={(v) => setForm({ ...form, status: v as any })} />
@@ -105,10 +105,7 @@ export default function WaterForm({ sources, onSubmit, onBack }: WaterFormProps)
               onChange={(e) => setForm({ ...form, remarks: e.target.value })}
               placeholder="Optional remarks or notes..."
               rows={3}
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)]
-                         text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]
-                         focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500
-                         transition-all duration-200 resize-none"
+              className="ul-field w-full px-4 py-3 resize-none"
             />
           </div>
         </motion.div>

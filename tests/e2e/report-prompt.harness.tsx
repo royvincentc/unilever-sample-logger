@@ -1,7 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import '../../src/index.css';
-import '../../src/design/precision-lab.css';
 import { ToastProvider } from '../../src/components/ui/Toast';
 import Results from '../../src/pages/Results';
 

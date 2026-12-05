@@ -1,0 +1,375 @@
+@layer routes {
+  /* Records pages: Sample history, Live sheet, Logbook. Everything is scoped under a page root,
+     so it beats the legacy .lab-* rules and the utilities that remain in the JSX. */
+  .ul-page-history :focus-visible,
+  .ul-page-live :focus-visible,
+  .ul-page-logbook :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .ul-page-history .ul-chip[aria-pressed="true"],
+  .ul-page-live .ul-chip[aria-pressed="true"] {
+    background: var(--accent-fill);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ul-page-history *,
+    .ul-page-live *,
+    .ul-page-logbook * {
+      transition: none !important;
+    }
+  }
+
+  /* ---- Sample history ---- */
+  .ul-page-history__tabs {
+    padding: 4px;
+    gap: 4px;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+  }
+  .ul-page-history__tabs .ul-chip {
+    border-color: transparent;
+    background: transparent;
+  }
+  .ul-page-history__tabs .ul-chip:not([aria-pressed="true"]) {
+    color: var(--text-2);
+  }
+
+  .ul-page-history__list > * + * {
+    border-top: 1px solid var(--line);
+  }
+  .ul-page-history__head {
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    min-height: 64px;
+    transition: background-color var(--dur-fast) ease-out;
+  }
+  .ul-page-history__head:hover,
+  .ul-page-history__head[aria-expanded="true"] {
+    background: var(--surface-2);
+  }
+  .ul-page-history__ctrl {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .ul-page-history .lab-sample-marker {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    color: var(--cat-envi);
+    background: color-mix(in srgb, var(--cat-envi) 16%, transparent);
+  }
+  .ul-page-history .lab-sample-marker.water {
+    color: var(--cat-water);
+    background: color-mix(in srgb, var(--cat-water) 14%, transparent);
+  }
+  .ul-page-history .lab-sample-marker.rawmats {
+    color: var(--cat-rm);
+    background: color-mix(in srgb, var(--cat-rm) 16%, transparent);
+  }
+  .ul-page-history .lab-sample-marker.air {
+    color: var(--cat-air);
+    background: color-mix(in srgb, var(--cat-air) 16%, transparent);
+  }
+  .ul-page-history__report {
+    min-height: 36px;
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  .ul-page-history__children {
+    background: color-mix(in srgb, var(--surface-2) 40%, var(--surface-1));
+    border-top: 1px dashed var(--line);
+  }
+  .ul-page-history__items {
+    padding: 4px 18px 8px;
+  }
+  .ul-page-history__items > * + * {
+    border-top: 1px solid var(--line);
+  }
+  .ul-page-history .ul-icon-btn {
+    border-color: transparent;
+    background: transparent;
+  }
+  .ul-page-history .ul-icon-btn:hover:not(:disabled) {
+    background: var(--surface-3);
+  }
+  .ul-page-history__act--danger:hover:not(:disabled) {
+    color: var(--critical);
+    background: var(--critical-bg);
+  }
+  .ul-page-history__empty {
+    padding: 56px 24px;
+    text-align: center;
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+  }
+  .ul-page-history__dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .ul-page-history__dialog-title {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-1);
+    letter-spacing: 0.02em;
+  }
+
+  /* ---- Shared table system (Live sheet and Logbook) ---- */
+  .ul-page-live .ul-table,
+  .ul-page-logbook .ul-table {
+    font-size: 13px;
+    color: var(--text-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .ul-page-live .ul-table th,
+  .ul-page-logbook .ul-table th {
+    height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--surface-1);
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+  }
+  .ul-page-live .ul-table th:hover,
+  .ul-page-logbook .ul-table th:hover {
+    color: var(--text-1);
+    background: var(--surface-2);
+  }
+  .ul-page-live .ul-table td,
+  .ul-page-logbook .ul-table td {
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-1);
+    color: var(--text-1);
+    vertical-align: middle;
+  }
+  .ul-page-live .ul-table tbody tr:not(.ul-table__row--selected):hover > td,
+  .ul-page-logbook .ul-table tbody tr:not(.ul-table__row--selected):hover > td {
+    background: var(--surface-2);
+  }
+  .ul-page-live .ul-table__row--selected > td,
+  .ul-page-logbook .ul-table__row--selected > td {
+    background: var(--accent-soft);
+    border-bottom-color: var(--accent);
+  }
+  .ul-page-logbook .ul-table__row--child > td {
+    background: color-mix(in srgb, var(--surface-1) 78%, var(--bg-app));
+  }
+  .ul-page-live .ul-table__rownum {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .ul-page-live .ul-table__control,
+  .ul-page-logbook .ul-table__control {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text-1);
+    letter-spacing: 0.02em;
+  }
+  .ul-page-live .ul-table__sticky,
+  .ul-page-logbook .ul-table__sticky {
+    box-shadow: 4px 0 8px -6px #000c;
+  }
+  .ul-page-logbook .ul-table td.ul-table__source {
+    color: var(--accent-hover);
+    font-weight: 600;
+  }
+  .ul-page-logbook .ul-table__count {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .ul-page-live__clone,
+  .ul-page-logbook__clone {
+    background: var(--surface-1);
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  }
+  .ul-page-live .ul-page-live__edit {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text-1);
+    outline: none;
+  }
+  .ul-page-live .ul-page-live__edit:focus {
+    box-shadow: 0 0 0 3px rgba(180, 140, 255, 0.28);
+  }
+
+  .ul-page-live .ul-alert,
+  .ul-page-logbook .ul-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius-control);
+    background: var(--critical-bg);
+    border: 1px solid color-mix(in srgb, var(--critical) 40%, transparent);
+    color: var(--critical);
+    font-size: 14px;
+  }
+
+  /* ---- Live sheet ---- */
+  .ul-page-live__bar,
+  .ul-page-logbook__bar {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+  }
+  .ul-page-live__search {
+    padding-left: 36px;
+    font-size: 13px;
+    min-height: 40px;
+  }
+  .ul-page-live__grid,
+  .ul-page-logbook__panel {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+  }
+  .ul-page-live__card {
+    background: var(--surface-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+  .ul-page-live__card:has([aria-expanded="true"]) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .ul-page-live__card-head {
+    cursor: pointer;
+    padding: 14px 16px;
+    background: var(--surface-1);
+  }
+  .ul-page-live__card-head:hover,
+  .ul-page-live__card-head:active {
+    background: var(--surface-2);
+  }
+  .ul-page-live__rownum {
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .ul-page-live__shield {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+  }
+  .ul-page-live__dialog-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-1);
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Logbook ---- */
+  .ul-page-logbook__mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+  }
+  .ul-page-logbook__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-1);
+  }
+  .ul-page-logbook__count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--text-3);
+  }
+  .ul-page-logbook__search {
+    padding-left: 36px;
+    font-size: 13px;
+    min-height: 40px;
+  }
+  .ul-page-logbook__popover {
+    padding: 8px;
+  }
+  .ul-page-logbook__check {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+  }
+  .ul-page-logbook__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-hover);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 0;
+    min-width: 0;
+  }
+  .ul-page-logbook__link:hover {
+    text-decoration: underline;
+  }
+  .ul-page-logbook__loading {
+    background: color-mix(in srgb, var(--surface-1) 85%, transparent);
+  }
+}

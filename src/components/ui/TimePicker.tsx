@@ -139,9 +139,9 @@ export default function TimePicker({
   return (
     <div className="space-y-1.5">
       {/* Label */}
-      <label htmlFor={controlId} className="block text-sm font-medium text-[var(--text-secondary)]">
+      <label htmlFor={controlId} className="ul-label">
         {label}
-        {required && <span className="text-danger-500 ml-0.5">*</span>}
+        {required && <span className="ul-required">*</span>}
       </label>
 
       {/* Trigger button */}
@@ -149,17 +149,7 @@ export default function TimePicker({
         id={controlId} aria-label={label} aria-required={required} aria-expanded={open}
         type="button"
         onClick={handleOpen}
-        className="
-          w-full flex items-center gap-3 text-left
-          rounded-xl border border-[var(--border-color)]
-          bg-[var(--bg-input)] px-4 py-3
-          text-[15px] font-normal
-          transition-all duration-200
-          hover:border-primary-400
-          focus:outline-none focus:border-primary-500
-          focus:ring-[3px] focus:ring-primary-500/15
-          cursor-pointer
-        "
+        className="ul-field w-full flex items-center gap-3 text-left font-normal cursor-pointer"
       >
         <Clock className="w-[18px] h-[18px] text-[var(--text-muted)] flex-shrink-0" />
         {value ? (
@@ -196,12 +186,7 @@ export default function TimePicker({
             {/* Card */}
             <motion.div
               ref={dialogRef} role="dialog" aria-modal="true" aria-label={`Select ${label}`}
-              className="
-                relative z-10 w-full max-w-[325px]
-                rounded-2xl border border-[var(--border-color)]
-                bg-[var(--bg-card-solid)]
-                shadow-2xl overflow-hidden
-              "
+              className="ul-popover relative z-10 w-full max-w-[325px] overflow-hidden"
               initial={{ opacity: 0, scale: 0.9, y: 30 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 30 }}
@@ -220,13 +205,8 @@ export default function TimePicker({
                 <button
                   type="button"
                   onClick={() => setActiveField('hour')}
-                  className={`
-                    text-3xl font-bold px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer
-                    ${activeField === 'hour' 
-                      ? 'bg-primary-500/10 text-primary-500 ring-2 ring-primary-500' 
-                      : 'bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-color)] hover:border-primary-400'
-                    }
-                  `}
+                  aria-pressed={activeField === 'hour'}
+                  className="ul-chip text-3xl font-bold px-4 py-2"
                 >
                   {tempHour.toString().padStart(2, '0')}
                 </button>
@@ -237,13 +217,8 @@ export default function TimePicker({
                 <button
                   type="button"
                   onClick={() => setActiveField('minute')}
-                  className={`
-                    text-3xl font-bold px-4 py-2 rounded-xl transition-all duration-200 cursor-pointer
-                    ${activeField === 'minute' 
-                      ? 'bg-primary-500/10 text-primary-500 ring-2 ring-primary-500' 
-                      : 'bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-color)] hover:border-primary-400'
-                    }
-                  `}
+                  aria-pressed={activeField === 'minute'}
+                  className="ul-chip text-3xl font-bold px-4 py-2"
                 >
                   {tempMinute.toString().padStart(2, '0')}
                 </button>
@@ -253,26 +228,16 @@ export default function TimePicker({
                   <button
                     type="button"
                     onClick={() => setTempPeriod('AM')}
-                    className={`
-                      px-2.5 py-0.5 text-xs font-bold rounded transition-all duration-150 cursor-pointer
-                      ${tempPeriod === 'AM' 
-                        ? 'bg-primary-500 text-white shadow-sm' 
-                        : 'bg-[var(--bg-input)] text-[var(--text-muted)] border border-[var(--border-color)] hover:text-[var(--text-primary)]'
-                      }
-                    `}
+                    aria-pressed={tempPeriod === 'AM'}
+                    className="ul-chip px-2.5 py-0.5 text-xs font-bold"
                   >
                     AM
                   </button>
                   <button
                     type="button"
                     onClick={() => setTempPeriod('PM')}
-                    className={`
-                      px-2.5 py-0.5 text-xs font-bold rounded transition-all duration-150 cursor-pointer
-                      ${tempPeriod === 'PM' 
-                        ? 'bg-primary-500 text-white shadow-sm' 
-                        : 'bg-[var(--bg-input)] text-[var(--text-muted)] border border-[var(--border-color)] hover:text-[var(--text-primary)]'
-                      }
-                    `}
+                    aria-pressed={tempPeriod === 'PM'}
+                    className="ul-chip px-2.5 py-0.5 text-xs font-bold"
                   >
                     PM
                   </button>
@@ -302,11 +267,8 @@ export default function TimePicker({
                               setActiveField('minute');
                             }}
                             className={`
-                              aspect-square flex items-center justify-center text-base font-semibold rounded-xl transition-all duration-150 cursor-pointer
-                              ${isSelected 
-                                ? 'bg-primary-500 text-white shadow-md scale-105' 
-                                : 'bg-[var(--bg-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-                              }
+                              ul-cell aspect-square flex items-center justify-center text-base font-semibold
+                              ${isSelected ? 'ul-cell--selected' : ''}
                             `}
                           >
                             {h}
@@ -333,11 +295,8 @@ export default function TimePicker({
                               type="button"
                               onClick={() => setTempMinute(m)}
                               className={`
-                                py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 cursor-pointer
-                                ${isSelected 
-                                  ? 'bg-primary-500 text-white shadow-sm scale-105' 
-                                  : 'bg-[var(--bg-input)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-                                }
+                                ul-cell py-1.5 text-xs font-semibold
+                                ${isSelected ? 'ul-cell--selected' : ''}
                               `}
                             >
                               {m.toString().padStart(2, '0')}
@@ -355,16 +314,16 @@ export default function TimePicker({
                               type="button"
                               onClick={() => setTempMinute((m) => (m === 0 ? 59 : m - 1))}
                               aria-label="Decrease minute"
-                              className="p-1 rounded bg-[var(--bg-input)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] transition-colors cursor-pointer"
+                              className="ul-icon-btn"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span className="text-sm font-semibold text-primary-500 w-8 text-center">{tempMinute.toString().padStart(2, '0')}</span>
+                            <span className="text-sm font-semibold text-[var(--accent-hover)] w-8 text-center">{tempMinute.toString().padStart(2, '0')}</span>
                             <button
                               type="button"
                               onClick={() => setTempMinute((m) => (m === 59 ? 0 : m + 1))}
                               aria-label="Increase minute"
-                              className="p-1 rounded bg-[var(--bg-input)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] transition-colors cursor-pointer"
+                              className="ul-icon-btn"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -378,7 +337,7 @@ export default function TimePicker({
                             max="59"
                             value={tempMinute}
                             onChange={(e) => setTempMinute(parseInt(e.target.value, 10))}
-                            className="w-full accent-primary-500 cursor-pointer"
+                            className="w-full accent-[var(--accent)] cursor-pointer"
                           />
                         </div>
                       </div>
@@ -392,26 +351,14 @@ export default function TimePicker({
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="
-                    flex-1 py-2 rounded-xl text-sm font-medium
-                    text-[var(--text-secondary)]
-                    hover:bg-[var(--bg-hover)]
-                    transition-colors duration-200
-                    cursor-pointer
-                  "
+                  className="ul-btn ul-btn--ghost flex-1 text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="
-                    flex-1 py-2 rounded-xl text-sm font-medium
-                    bg-primary-500 hover:bg-primary-600
-                    text-white shadow-md hover:shadow-lg
-                    transition-all duration-200
-                    cursor-pointer
-                  "
+                  className="ul-btn ul-btn--primary flex-1 text-sm"
                 >
                   Set
                 </button>

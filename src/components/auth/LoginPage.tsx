@@ -5,6 +5,7 @@ import Button from '../ui/Button';
 import { signInWithGooglePopup, signInWithGoogleRedirect, saveGoogleUserProfile, getGoogleUserProfile } from '../../utils/auth';
 import { auth } from '../../utils/firebase';
 import { getRedirectResult } from 'firebase/auth';
+import { BlobField } from '../../scene/BlobField';
 
 // Access code is 8 digits: 09062025
 const ACCESS_CODE = '09062025';
@@ -299,13 +300,11 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
     onDelete,
     onExtra,
     extraLabel,
-    extraDanger,
   }: {
     onDigit: (d: string) => void;
     onDelete: () => void;
     onExtra?: () => void;
     extraLabel?: string;
-    extraDanger?: boolean;
   }) => (
     <div className="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'extra', '0', 'del'].map((key) => (
@@ -320,17 +319,15 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
           }}
           disabled={key === 'extra' && !onExtra}
           className={`
-            h-14 rounded-2xl text-base font-bold transition-all duration-150 cursor-pointer select-none
+            ul-btn h-14 text-base font-bold cursor-pointer select-none
             ${
               key === 'del'
-                ? 'text-danger-500 hover:bg-danger-500/10 active:bg-danger-500/20 text-lg'
+                ? 'ul-btn--ghost text-lg'
                 : key === 'extra' && !onExtra
                 ? 'invisible'
-                : key === 'extra' && extraDanger
-                ? `text-xs ${extraDanger ? 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)]' : 'text-primary-500 hover:bg-primary-500/10'}`
                 : key === 'extra'
-                ? 'text-xs text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'
-                : 'bg-[var(--bg-input)] border border-[var(--border-color)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] active:bg-primary-500/10 shadow-sm'
+                ? 'ul-btn--ghost text-xs'
+                : 'ul-btn--secondary'
             }
           `}
         >
@@ -355,49 +352,44 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
   );
 
   return (
-    <div className="lab-login min-h-screen flex items-center justify-center p-4 gradient-mesh">
+    <div className="lab-login login-page">
+      <div className="login-scene">
+        <BlobField />
+      </div>
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="w-full max-w-md"
+        className="relative z-10 w-full max-w-md"
       >
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-            className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary-500 to-accent-500
-                        flex items-center justify-center mx-auto mb-4 shadow-xl shadow-primary-500/25"
-          >
-            <img src="/unilever-logo.png" alt="Unilever" className="w-10 h-12 object-contain brightness-0 invert" />
-          </motion.div>
-          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Your lab starts here.</h1>
-          <p className="text-sm text-[var(--text-secondary)] mt-1">Unilever QC Microbiology · Sample Logger</p>
-          <p className="text-[10px] text-[var(--text-muted)] mt-1.5 opacity-50 tracking-wide">
-            developed &amp; maintained by R. Codinera
-          </p>
-        </div>
-
         {/* Card */}
-        <div className="glass rounded-3xl p-6 lg:p-8">
+        <div className="login-card p-6 lg:p-8">
+          {/* Brand */}
+          <div className="login-brand mb-6">
+            <span className="rail-orb" aria-hidden="true" />
+            <div>
+              <h1 className="login-wordmark">Sample Logger</h1>
+              <p className="text-sm text-[var(--text-secondary)] mt-1">Unilever QC Microbiology · Your lab starts here.</p>
+              <p className="text-[10px] text-[var(--text-muted)] mt-1.5 tracking-wide">
+                developed &amp; maintained by R. Codinera
+              </p>
+            </div>
+          </div>
+
           {/* Mode toggle (only when not in Google flows) */}
           {(mode === 'password' || mode === 'pin') && (
             <div className="flex gap-1 p-1 rounded-xl bg-[var(--bg-hover)] mb-6">
               <button
                 onClick={() => { setMode('password'); setError(''); }}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium
-                           transition-all duration-200 cursor-pointer
-                           ${mode === 'password' ? 'bg-[var(--bg-card-solid)] shadow-sm text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}
+                aria-pressed={mode === 'password'}
+                className={`ul-btn flex-1 gap-2 text-sm font-medium ${mode === 'password' ? 'ul-btn--secondary' : 'ul-btn--ghost'}`}
               >
                 <Lock className="w-4 h-4" /> Password
               </button>
               <button
                 onClick={() => { setMode('pin'); setError(''); setPin(''); }}
-                className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium
-                           transition-all duration-200 cursor-pointer
-                           ${mode === 'pin' ? 'bg-[var(--bg-card-solid)] shadow-sm text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}
+                aria-pressed={mode === 'pin'}
+                className={`ul-btn flex-1 gap-2 text-sm font-medium ${mode === 'pin' ? 'ul-btn--secondary' : 'ul-btn--ghost'}`}
               >
                 <KeyRound className="w-4 h-4" /> PIN
               </button>
@@ -409,12 +401,12 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
             {mode === 'google_access_code' && (
               <motion.div key="access_code" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
                 <div className="text-center">
-                  <div className="w-12 h-12 rounded-full bg-primary-500/10 flex items-center justify-center mx-auto mb-3 text-primary-500">
+                  <div className="w-12 h-12 rounded-full bg-[var(--accent-soft)] flex items-center justify-center mx-auto mb-3 text-[var(--accent)]">
                     <ShieldAlert className="w-6 h-6" />
                   </div>
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">Access Code Required</h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-1">
-                    Hi <span className="font-semibold text-primary-500">{setupName || tempGoogleUserName || 'User'}</span>, enter the 8-digit access code to continue.
+                    Hi <span className="font-semibold text-[var(--accent)]">{setupName || tempGoogleUserName || 'User'}</span>, enter the 8-digit access code to continue.
                   </p>
                   <div className="my-5">
                     <DotRow count={8} filled={accessCode.length} />
@@ -427,7 +419,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                   )}
                 </div>
                 {error && (
-                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-danger-500 text-center font-medium">
+                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-[var(--critical)] text-center font-medium">
                     {error}
                   </motion.p>
                 )}
@@ -445,10 +437,10 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                     const stepIdx = setupStep === 'name' ? 0 : setupStep === 'pin' ? 1 : 2;
                     return (
                       <div key={step} className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i <= stepIdx ? 'bg-primary-500 text-white' : 'bg-[var(--bg-hover)] text-[var(--text-muted)]'}`}>
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i <= stepIdx ? 'bg-[image:var(--accent-fill)] text-[var(--on-accent)]' : 'bg-[var(--bg-hover)] text-[var(--text-muted)]'}`}>
                           {i + 1}
                         </div>
-                        {i < 2 && <div className={`w-8 h-0.5 transition-all ${i < stepIdx ? 'bg-primary-500' : 'bg-[var(--border-subtle)]'}`} />}
+                        {i < 2 && <div className={`w-8 h-0.5 transition-all ${i < stepIdx ? 'bg-[var(--accent)]' : 'bg-[var(--border-subtle)]'}`} />}
                       </div>
                     );
                   })}
@@ -471,12 +463,12 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                         onChange={(e) => setSetupName(e.target.value)}
                         placeholder="Enter your name"
                         aria-label="Your name"
-                        className="w-full px-4 py-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 transition-all"
+                        className="ul-field w-full"
                         autoFocus
                         onKeyDown={(e) => e.key === 'Enter' && handleSetupSubmit()}
                       />
                     </div>
-                    {error && <p className="text-sm text-danger-500 text-center">{error}</p>}
+                    {error && <p className="text-sm text-[var(--critical)] text-center">{error}</p>}
                     <Button onClick={handleSetupSubmit} className="w-full" size="lg">
                       Continue
                     </Button>
@@ -500,7 +492,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                       </div>
                     </div>
                     {error && (
-                      <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-danger-500 text-center">
+                      <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-[var(--critical)] text-center">
                         {error}
                       </motion.p>
                     )}
@@ -528,21 +520,21 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                     <label className="block text-sm font-medium text-[var(--text-secondary)]">Email</label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
-                      <input aria-label="Email" type="email" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Enter your email" className="w-full pl-10" required />
+                      <input aria-label="Email" type="email" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Enter your email" className="ul-field w-full login-input-leading" required />
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <label className="block text-sm font-medium text-[var(--text-secondary)]">Password</label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
-                      <input aria-label="Password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" className="w-full pl-10 pr-10" required />
+                      <input aria-label="Password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" className="ul-field w-full login-input-leading login-input-trailing" required />
                       <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 min-w-11 min-h-11 grid place-items-center text-[var(--text-muted)] hover:text-[var(--text-secondary)] cursor-pointer">
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
                   </div>
                   {error && (
-                    <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="text-sm text-danger-500 text-center">
+                    <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="text-sm text-[var(--critical)] text-center">
                       {error}
                     </motion.p>
                   )}
@@ -559,7 +551,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                   <DotRow count={8} filled={pin.length} />
                 </div>
                 {error && (
-                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-danger-500 text-center">
+                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-[var(--critical)] text-center">
                     {error}
                   </motion.p>
                 )}
@@ -580,18 +572,10 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={googleLoading}
-                className="
-                  w-full flex items-center justify-center gap-3 px-4 py-3
-                  bg-[var(--bg-input)] hover:bg-[var(--bg-hover)] active:bg-primary-500/10
-                  border border-[var(--border-color)] hover:border-primary-400
-                  rounded-2xl text-sm font-semibold text-[var(--text-primary)]
-                  transition-all duration-200 cursor-pointer
-                  focus:outline-none focus:ring-3 focus:ring-primary-500/15
-                  disabled:opacity-50 disabled:cursor-not-allowed
-                "
+                className="ul-btn ul-btn--secondary w-full gap-3"
               >
                 {googleLoading ? (
-                  <div className="w-5 h-5 rounded-full border-2 border-primary-500 border-t-transparent animate-spin" />
+                  <div className="w-5 h-5 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
                 ) : (
                   <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
                     <path fill="#EA4335" d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.54 14.98 1 12 1 7.35 1 3.37 3.68 1.37 7.6l3.86 3C6.15 7.6 8.85 5.04 12 5.04z" />

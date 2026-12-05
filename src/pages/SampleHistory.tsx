@@ -12,11 +12,9 @@ import { getHistory, listenToHistory, deleteFromHistory } from '../utils/db';
 import { fetchHistoryFromSheet } from '../utils/api';
 import { getSettings } from '../utils/auth';
 import type { HistoryEntry } from '../types';
-import { useTheme } from '../hooks/useTheme';
 import Pagination from '../components/ui/Pagination';
 
 export default function SampleHistory() {
-  const { theme, setTheme } = useTheme();
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -187,8 +185,8 @@ export default function SampleHistory() {
   const letter = (type: string) => type === 'ENVI' ? 'E' : type === 'WATER' ? 'W' : 'R';
 
   return (
-    <div>
-      <Header theme={theme} onSetTheme={setTheme} title="History" />
+    <div className="ul-page-history">
+      <Header title="History" />
       <div className="lab-page-content px-4 lg:px-8 max-w-5xl mx-auto py-6 pb-12">
         <PageIntro title="Every sample, recorded" description="Find your control numbers, review sample status, and download available reports." kind="empty" />
         
@@ -196,16 +194,16 @@ export default function SampleHistory() {
         <div className="mb-6 flex flex-col gap-4">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Tabs */}
-            <div className="flex bg-[var(--bg-input)] rounded-xl p-1 border border-[var(--border-subtle)] shadow-sm w-full md:w-auto">
+            <div className="ul-page-history__tabs flex w-full md:w-auto">
               <button
                 onClick={() => setActiveTab('ONGOING')}
-                className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'ONGOING' ? 'bg-primary-500 text-white shadow-md' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
+                className="ul-chip ul-page-history__tab flex-1 md:flex-none justify-center px-6 text-sm" aria-pressed={activeTab === 'ONGOING'}
               >
                 Ongoing
               </button>
               <button
                 onClick={() => setActiveTab('COMPLETED')}
-                className={`flex-1 md:flex-none px-6 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'COMPLETED' ? 'bg-primary-500 text-white shadow-md' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
+                className="ul-chip ul-page-history__tab flex-1 md:flex-none justify-center px-6 text-sm" aria-pressed={activeTab === 'COMPLETED'}
               >
                 Completed
               </button>
@@ -233,11 +231,7 @@ export default function SampleHistory() {
               <button
                 key={type}
                 onClick={() => setActiveSampleType(type)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border shadow-sm ${
-                  activeSampleType === type 
-                    ? 'bg-primary-500 text-white border-primary-500'
-                    : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]'
-                }`}
+                className="ul-chip rounded-full px-4 text-xs font-semibold" aria-pressed={activeSampleType === type}
               >
                 {type}
               </button>
@@ -246,14 +240,14 @@ export default function SampleHistory() {
         </div>
 
         {groupedEntries.length === 0 ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass rounded-2xl p-12 text-center">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="ul-page-history__empty">
             <Clock className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" />
             <p className="text-sm text-[var(--text-secondary)]">
               {entries.length === 0 ? "No history yet" : "No samples found for this filter."}
             </p>
           </motion.div>
         ) : (
-          <div className="glass rounded-2xl overflow-hidden divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] shadow-sm">
+          <div className="ul-group ul-page-history__list">
             {paginatedGroups.map(([ctrlNum, group]) => {
               const isExpanded = expandedGroups.has(ctrlNum);
               const sampleType = group[0].sampleType;
@@ -275,7 +269,7 @@ export default function SampleHistory() {
                     role="button" tabIndex={0} aria-expanded={isExpanded} aria-label={`Show samples for ${ctrlNum}`}
                     onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleGroup(ctrlNum); } }}
                     onClick={() => toggleGroup(ctrlNum)}
-                    className={`w-full text-left flex items-center justify-between px-5 py-4 transition-colors cursor-pointer ${isExpanded ? 'bg-[var(--bg-hover)]/50' : 'hover:bg-[var(--bg-hover)]'}`}
+                    className="ul-page-history__head w-full text-left flex items-center justify-between gap-3 cursor-pointer"
                   >
                     <div className="flex items-center gap-4">
                       <div className={`lab-sample-marker shrink-0 ${sampleType.toLowerCase()}`}>
@@ -283,8 +277,8 @@ export default function SampleHistory() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="text-base font-bold text-[var(--text-primary)] tracking-wide">{ctrlNum}</p>
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-input)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                          <p className="ul-page-history__ctrl">{ctrlNum}</p>
+                          <span className="ul-badge ul-badge--neutral">
                             {group.length} {group.length === 1 ? 'Sample' : 'Samples'}
                           </span>
                         </div>
@@ -297,7 +291,7 @@ export default function SampleHistory() {
                         <button
                           onClick={(e) => handleDownloadReport(group[0], e)}
                           disabled={downloading === group[0].id}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 shadow-md shadow-blue-500/20 transition-all cursor-pointer"
+                          className="ul-btn ul-btn--primary ul-page-history__report"
                         >
                           <Download className="w-3.5 h-3.5" />
                           {downloading === group[0].id ? '...' : 'Report'}
@@ -317,9 +311,9 @@ export default function SampleHistory() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden bg-[var(--bg-sidebar)]/30 border-t border-[var(--border-subtle)] border-dashed"
+                        className="ul-page-history__children overflow-hidden"
                       >
-                        <div className="px-5 py-3 divide-y divide-[var(--border-subtle)]/50">
+                        <div className="ul-page-history__items">
                           {group.map(e => (
                             <div key={e.id} className="flex items-center justify-between py-2 group">
                               <div className="flex-1 min-w-0 pr-4">
@@ -333,10 +327,10 @@ export default function SampleHistory() {
                               </div>
                               <div className="flex items-center gap-3">
                                 <StatusBadge status={e.status} />
-                                <div className="flex items-center sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                <div className="flex items-center sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                                   <button
                                     onClick={() => setSelectedEntry(e)}
-                                    className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-primary-500 hover:bg-primary-500/10 transition-colors"
+                                    className="ul-icon-btn"
                                     title="View Details"
                                   >
                                     <FileText className="w-3.5 h-3.5" />
@@ -344,7 +338,7 @@ export default function SampleHistory() {
                                   {(e.status === 'ONGOING' || e.status === 'ON GOING') && (
                                     <button
                                       onClick={(ev) => handleDelete(e, ev)}
-                                      className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-danger-500 hover:bg-danger-500/10 transition-colors"
+                                      className="ul-icon-btn ul-page-history__act--danger"
                                       title="Delete"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -386,7 +380,7 @@ export default function SampleHistory() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedEntry(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 cursor-pointer"
+            className="ul-backdrop ul-dialog-layer fixed inset-0 z-50 flex items-center justify-center cursor-pointer"
           >
             <motion.div 
               ref={dialogRef} role="dialog" aria-modal="true" aria-label="Sample details"
@@ -396,19 +390,19 @@ export default function SampleHistory() {
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               transition={{ type: 'spring', duration: 0.35 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md max-h-[85vh] bg-[var(--bg-card)] border border-[var(--border-subtle)] rounded-2xl shadow-xl flex flex-col overflow-hidden cursor-default"
+              className="ul-dialog w-full max-w-md max-h-[85vh] flex flex-col cursor-default"
             >
-              <div className="px-5 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)] flex items-center justify-between sticky top-0">
+              <div className="ul-page-history__dialog-head sticky top-0">
                 <div className="flex items-center gap-3">
                   <div className={`lab-sample-marker shrink-0 ${selectedEntry.sampleType.toLowerCase()}`}>
                     {letter(selectedEntry.sampleType)}
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[var(--text-primary)]">{selectedEntry.controlNumber}</h3>
+                    <h3 className="ul-page-history__dialog-title">{selectedEntry.controlNumber}</h3>
                     <p className="text-xs text-[var(--text-secondary)] truncate max-w-[200px]">{selectedEntry.sampleName}</p>
                   </div>
                 </div>
-                <button aria-label="Close sample details" onClick={() => setSelectedEntry(null)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer">
+                <button aria-label="Close sample details" onClick={() => setSelectedEntry(null)} className="ul-icon-btn">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -431,7 +425,7 @@ export default function SampleHistory() {
                 <div>
                   <h4 className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-3 flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-primary-500" />
+                      <FileText className="w-4 h-4 text-[var(--accent)]" />
                       Logged Results
                     </span>
                   </h4>

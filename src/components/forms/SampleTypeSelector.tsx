@@ -52,7 +52,7 @@ export default function SampleTypeSelector({ onSelect }: SampleTypeSelectorProps
   return (
     <div className="w-full">
       <div className="mb-6">
-        <h3 className="text-lg font-bold text-[var(--text-primary)]">What type of sample?</h3>
+        <h3 className="ul-form-title">What type of sample?</h3>
         <p className="text-sm text-[var(--text-secondary)] mt-1">
           Select the sample type to begin logging
         </p>
@@ -72,9 +72,8 @@ export default function SampleTypeSelector({ onSelect }: SampleTypeSelectorProps
             transition={{ duration: motionTiming.feedback }}
             type="button"
             onClick={() => onSelect(type.id)}
-            className="glass rounded-2xl p-6 text-left cursor-pointer
-                       group transition-all duration-300
-                       hover:shadow-xl"
+            data-cat={type.id === 'RawMats' ? 'rawmats' : type.id.toLowerCase()}
+            className="ul-type-tile group text-left cursor-pointer"
           >
             <ScienceGraphic kind={type.id === 'RawMats' ? 'rawmats' : type.id.toLowerCase() as 'envi' | 'water' | 'air'} className="w-24 h-20 mb-3" />
             <h4 className="text-base font-bold text-[var(--text-primary)] mb-1">
