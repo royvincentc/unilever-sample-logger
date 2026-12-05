@@ -105,7 +105,7 @@ function AppContent({
                     animate={{ opacity: 1 }}
                     transition={{ delay: 3 }}
                     onClick={() => window.location.reload()}
-                    className="mt-2 text-[10px] font-semibold text-primary-500 hover:text-primary-600 transition-colors cursor-pointer px-3 py-1.5 bg-primary-500/10 rounded-full"
+                    className="mt-2 text-[10px] font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] transition-colors cursor-pointer px-3 py-1.5 bg-[var(--accent-soft)] rounded-full"
                   >
                     Taking too long? Tap to force refresh
                   </motion.button>

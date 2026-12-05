@@ -174,7 +174,7 @@
     height: 7px;
     margin-right: 8px;
     border-radius: 50%;
-    background: var(--ice);
+    background: var(--grad-cta);
     vertical-align: middle;
   }
 

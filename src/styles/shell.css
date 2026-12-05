@@ -8,7 +8,7 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: radial-gradient(circle at 34% 30%, #e8fdff 0, var(--ice) 18%, var(--accent) 58%, #2a1a7a 100%);
+    background: radial-gradient(circle at 34% 30%, #e8fdff 0, var(--brand-ice) 16%, var(--brand-violet) 55%, var(--brand-purple) 78%, #2a0f6b 100%);
     box-shadow: inset -4px -5px 8px rgba(7, 10, 28, .55);
   }
 
@@ -112,7 +112,7 @@
   .lab-nav-link.cta,
   .lab-nav-link.cta:hover,
   .lab-nav-link.cta.active {
-    background: var(--ice);
+    background: var(--grad-cta);
     color: var(--accent-ink);
     font-weight: 650;
   }
@@ -122,7 +122,7 @@
     margin-left: auto;
     padding: 1px 7px;
     border-radius: 999px;
-    background: var(--ice);
+    background: var(--grad-cta);
     color: var(--accent-ink);
     font-size: 11px;
     font-weight: 700;
@@ -177,8 +177,8 @@
     z-index: 200;
     padding: 10px 16px;
     border-radius: var(--radius-control);
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-weight: 600;
     text-decoration: none;
     transform: translateY(-200%);
@@ -252,15 +252,15 @@
     height: 36px;
     padding: 0 16px;
     border-radius: var(--radius-control);
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     transition: background-color var(--dur-fast) var(--ease-std);
   }
-  .topbar-primary:hover { background: var(--accent-hover); }
+  .topbar-primary:hover { background: var(--accent-fill); filter: brightness(1.12); }
 
   /* ---------- Mobile dock ---------- */
   .lab-bottom-nav { display: none; }
@@ -296,7 +296,7 @@
     min-width: 18px;
     padding: 0 5px;
     border-radius: 999px;
-    background: var(--ice);
+    background: var(--grad-cta);
     color: var(--accent-ink);
     font-size: 10.5px;
     font-weight: 700;
@@ -310,9 +310,9 @@
     height: 52px;
     margin-top: -24px;
     border-radius: 18px;
-    background: var(--ice);
+    background: var(--grad-cta);
     color: var(--accent-ink);
-    box-shadow: 0 8px 24px rgba(110, 242, 255, .22);
+    box-shadow: 0 8px 24px rgba(0, 210, 255, .22);
   }
   .lab-bottom-nav > a.primary.active { color: var(--ice); }
 

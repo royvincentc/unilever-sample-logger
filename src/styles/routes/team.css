@@ -64,12 +64,12 @@
   .collab-page button:disabled { opacity: 0.45; cursor: not-allowed; }
   .collab-page .lab-button.primary,
   .collab-page .collab-dialog button.primary {
-    background: var(--accent);
+    background: var(--accent-fill);
     border-color: var(--accent);
-    color: var(--accent-ink);
+    color: var(--on-accent);
     font-weight: 600;
   }
-  .collab-page .lab-button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .collab-page .lab-button.primary:hover:not(:disabled) { background: var(--accent-fill); filter: brightness(1.12); }
   .collab-page .lab-button.secondary { background: transparent; }
   .collab-page button.note-delete,
   .collab-page button.note-delete:hover { color: var(--critical); border-color: var(--critical); background: transparent; }
@@ -526,7 +526,7 @@
     transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
   .ul-segmented__option:hover { color: var(--text-1); }
-  .ul-segmented__option[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .ul-segmented__option[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); }
   .ul-segmented__option:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
 
   /* Editors (catalog, payload, personnel): tables and lists with hairline rows. */

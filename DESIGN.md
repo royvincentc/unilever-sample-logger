@@ -1,6 +1,6 @@
-# Design: Nocturne Indigo
+# Design: Nocturne Gradient
 
-UL Sample Logger uses the Nocturne system from the IPI QC workspace, recoloured to deep navy, violet and ice. It replaces the earlier "Precision Lab" look (`design/README.md` describes that history). The app is dark only. `index.html` sets `data-theme="dark"`, and there is no theme switch.
+UL Sample Logger uses the Nocturne system from the IPI QC workspace, in a near-black purple with blue → violet → purple gradients and a cyan → mint call to action. It replaces the earlier "Precision Lab" look (`design/README.md` describes that history). The app is dark only. `index.html` sets `data-theme="dark"`, and there is no theme switch.
 
 ## Where the styles live
 
@@ -25,24 +25,29 @@ Later layers win regardless of selector specificity. Tailwind utilities sit belo
 
 ## Tokens
 
-| Token | Value | Use | Contrast on `--bg-app` |
+| Token | Value | Use | Contrast on `--surface-1` |
 |---|---|---|---|
-| `--bg-app` (`--brand-abyss`) | `#070a1c` | Page base | n/a |
-| `--surface-1/2/3` | `#0f1430` / `#171d43` / `#212858` | Panels / raised and inputs / hover and selected | n/a |
-| `--accent` (`--brand-violet`) | `#9b6bff` | Primary action, active nav, focus | 5.56 |
-| `--accent-hover` | `#b291ff` | Hover, accent text on `--surface-3` | 7.84 |
-| `--accent-soft` | `#1d1840` | Selected fill | n/a |
-| `--ice` (`--brand-ice`) | `#6ef2ff` | Highlight, data, New sample call to action. Never a status. | 14.8 |
-| `--accent-ink` | `#070a1c` | Text on violet or ice fills (white on violet is only 3.53) | n/a |
-| `--text-1/2/3` | `#eef0ff` / `#b4b9dc` / `#8c92bd` | Body / secondary / muted | 17.3 / 10.2 / 6.5 |
-| `--line` / `--line-strong` | 13% / 40% `#eef0ff` | Hairlines / control borders (≥3:1) | n/a |
+| `--bg-app` (`--brand-abyss`) | `#0a0614` | Page base; also the microscope scene's background | n/a |
+| `--surface-1/2/3` | `#120a2a` / `#1a1038` / `#251650` | Panels / raised and inputs / hover and selected | n/a |
+| `--grad-primary` (`--accent-fill`) | `#3b4bff` → `#8b3dff` → `#b026ff` | Primary buttons, selected cells, switches, checks. Text on it is `--on-accent` (white, ≥ 4.6 on every stop). | n/a |
+| `--grad-cta` | `#00d2ff` → `#00f0c4` | New sample call to action. Text on it is `--accent-ink` (`#0a0614`, ≥ 11). | n/a |
+| `--grad-text` | `#f1ecff` → `#c9a8ff` → `#00d2ff` | Home greeting headline (clipped text) | ≥ 9.5 |
+| `--accent` | `#b48cff` | Accent text, borders, focus ring | 7.38 (6.21 on `--surface-3`) |
+| `--accent-hover` | `#c9a8ff` | Active nav icons, hover text | 9.55 |
+| `--accent-soft` | `#24134d` | Selected fill | n/a |
+| `--brand-violet` | `#8b3dff` | Fills only: 3.8 as text | n/a |
+| `--brand-magenta` | `#d23cf0` | Decoration only | n/a |
+| `--ice` (`--brand-ice`) | `#00d2ff` | Highlight, data. Never a status. | 10.6 |
+| `--text-1/2/3` | `#f1ecff` / `#bdb3e0` / `#9a90c4` | Body / secondary / muted | 16.5 / 9.7 / 6.5 |
+| `--line` / `--line-strong` | 12% / 40% `#f1ecff` | Hairlines / control borders (≥3:1) | n/a |
 | `--success/--warning/--critical/--info` | `#6FD3B0` `#F2B84B` `#FF6B5A` `#8DB8E0` | Status, each with a `-bg` tint | ≥ 7.0 |
-| `--cat-envi/water/air/rm` | violet / ice / `#7c93ff` / `#e08bff` | Sample categories | n/a |
+| `--cat-envi/water/air/rm` | `#b48cff` / ice / `#7c8cff` / `#e070ff` | Sample categories. Text on a category fill is `--accent-ink`. | n/a |
 
 Rules:
 
 - Status and category colour always comes with text or an icon. Info's steel blue sits close to ice, so info badges always carry an icon.
-- Text-sized accent colour goes only on `--bg-app`, `--surface-1` or `--surface-2`. On `--surface-3`, use `--accent-hover`.
+- Never put white text on a solid `--accent`; solid fills that carry text use `--accent-fill` (gradient) or a category colour with ink.
+- Gradient hovers brighten (`filter: brightness(1.12)`) rather than swap to a lighter colour, so white text keeps its contrast.
 
 ## Type, shape, motion
 

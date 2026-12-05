@@ -441,7 +441,7 @@
   }
 
   ::selection {
-    background: rgba(155, 107, 255, 0.35);
+    background: rgba(180, 140, 255, 0.35);
     color: var(--text-1);
   }
 
@@ -454,7 +454,7 @@
   select:focus,
   textarea:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.3);
+    box-shadow: 0 0 0 3px rgba(180, 140, 255, 0.3);
   }
 
   ::-webkit-scrollbar-thumb {
@@ -462,7 +462,7 @@
   }
 
   .pin-dot.filled {
-    background: var(--accent);
+    background: var(--accent-fill);
     border-color: var(--accent);
   }
 

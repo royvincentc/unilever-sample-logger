@@ -14,10 +14,10 @@
     transition: border-color var(--dur-fast) ease-out, box-shadow var(--dur-fast) ease-out;
   }
   :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea)::placeholder { color: var(--text-3); opacity: 1; }
-  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea):hover { border-color: rgba(238, 240, 255, 0.55); }
+  :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea):hover { border-color: rgba(241, 236, 255, 0.55); }
   :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea):is(:focus, .ul-field--open) {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.28);
+    box-shadow: 0 0 0 3px rgba(180, 140, 255, 0.28);
     outline: none;
   }
   :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea)[aria-invalid="true"] { border-color: var(--critical); }
@@ -45,9 +45,9 @@
   .ul-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .ul-btn:not(:disabled):active { scale: 0.97; }
   .ul-btn--primary,
-  .lab-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: none; }
+  .lab-button.primary { background: var(--accent-fill); border-color: transparent; color: var(--on-accent); box-shadow: 0 8px 22px -10px rgba(139, 61, 255, .7); }
   .ul-btn--primary:hover,
-  .lab-button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .lab-button.primary:hover { background: var(--accent-fill); border-color: transparent; filter: brightness(1.12); }
   .ul-btn--secondary,
   .lab-button.secondary { background: var(--surface-2); border-color: var(--line-strong); color: var(--text-1); box-shadow: none; }
   .ul-btn--secondary:hover,
@@ -75,7 +75,7 @@
     transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out, scale var(--dur-press) var(--ease-out);
   }
   .ul-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ul-chip:hover { border-color: rgba(238, 240, 255, 0.55); }
+  .ul-chip:hover { border-color: rgba(241, 236, 255, 0.55); }
   .ul-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
   .ul-chip:not(:disabled):active { scale: 0.97; }
 
@@ -135,11 +135,11 @@
     flex-shrink: 0;
     border: 1.5px solid var(--line-strong);
     border-radius: 5px;
-    color: var(--accent-ink);
+    color: var(--on-accent);
     transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out;
   }
   .ul-check--on,
-  .ul-option--selected .ul-check { background: var(--accent); border-color: var(--accent); }
+  .ul-option--selected .ul-check { background: var(--accent-fill); border-color: var(--accent); }
   .ul-check--mixed { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
 
   /* Calendar days, years, time segments. */
@@ -153,7 +153,7 @@
   }
   .ul-cell:not(.ul-cell--selected):hover:not(:disabled) { background: var(--surface-3); }
   .ul-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ul-cell--selected { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .ul-cell--selected { background: var(--accent-fill); color: var(--on-accent); font-weight: 600; }
   .ul-cell--today { box-shadow: inset 0 0 0 1.5px var(--ice); }
   .ul-cell--muted { color: var(--text-3); }
   .ul-cell:disabled { cursor: default; }

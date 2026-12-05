@@ -15,21 +15,21 @@
 /* ===== CUSTOM THEME TOKENS ===== */
 @theme {
   /* Bespoke Oceanic Primary (Rich, Electric Blue) */
-  --color-primary-50: #f3eeff;
-  --color-primary-100: #e6dcff;
-  --color-primary-200: #cfbcff;
-  --color-primary-300: #b291ff;
-  --color-primary-400: #a37dff;
-  --color-primary-500: #9b6bff; /* Electric Oceanic */
-  --color-primary-600: #8452f5;
-  --color-primary-700: #6c3bd9;
-  --color-primary-800: #5530ad;
-  --color-primary-900: #3f2585;
+  --color-primary-50: #f4eeff;
+  --color-primary-100: #e9dcff;
+  --color-primary-200: #d6bcff;
+  --color-primary-300: #c9a8ff;
+  --color-primary-400: #b48cff;
+  --color-primary-500: #8b3dff; /* Electric Oceanic */
+  --color-primary-600: #7a2cf0;
+  --color-primary-700: #6420cc;
+  --color-primary-800: #4c189e;
+  --color-primary-900: #361270;
 
   /* Custom Accents */
-  --color-accent-400: #9cf6ff;
-  --color-accent-500: #6ef2ff; /* Neon Cyan */
-  --color-accent-600: #33d6ea;
+  --color-accent-400: #5ce1ff;
+  --color-accent-500: #00d2ff; /* Neon Cyan */
+  --color-accent-600: #00a8d6;
 
   --color-success-400: #8ee0c4;
   --color-success-500: #6fd3b0;
@@ -54,7 +54,7 @@
   --color-surface-700: #212858;
   --color-surface-800: #171d43; /* Deep Midnight */
   --color-surface-900: #0f1430; /* Rich Dark */
-  --color-surface-950: #070a1c; /* Void */
+  --color-surface-950: #0a0614; /* Void */
 
   --font-sans: 'Geist Variable', 'Segoe UI', sans-serif;
   --radius-xl: 1rem;

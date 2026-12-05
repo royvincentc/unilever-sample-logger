@@ -10,9 +10,9 @@
 
   .ul-page-history .ul-chip[aria-pressed="true"],
   .ul-page-live .ul-chip[aria-pressed="true"] {
-    background: var(--accent);
+    background: var(--accent-fill);
     border-color: var(--accent);
-    color: var(--accent-ink);
+    color: var(--on-accent);
     font-weight: 700;
   }
 
@@ -237,7 +237,7 @@
     outline: none;
   }
   .ul-page-live .ul-page-live__edit:focus {
-    box-shadow: 0 0 0 3px rgba(155, 107, 255, 0.28);
+    box-shadow: 0 0 0 3px rgba(180, 140, 255, 0.28);
   }
 
   .ul-page-live .ul-alert,

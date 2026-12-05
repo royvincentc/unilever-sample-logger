@@ -1,35 +1,45 @@
-/* Nocturne Indigo tokens. Dark only. Legacy names are repainted here so older components pick up the new palette. */
+/* Nocturne Gradient tokens. Dark only. Legacy names are repainted here so older components pick up the new palette. */
 @layer tokens {
   :root,
   [data-theme] {
     color-scheme: dark;
 
     /* Brand */
-    --brand-abyss: #070a1c;
-    --brand-violet: #9b6bff;
-    --brand-ice: #6ef2ff;
+    --brand-abyss: #0a0614;
+    --brand-blue: #3b4bff;
+    --brand-violet: #8b3dff; /* fills only: 3.8:1 as text */
+    --brand-purple: #b026ff;
+    --brand-magenta: #d23cf0; /* decoration only */
+    --brand-ice: #00d2ff;
+    --brand-mint: #00f0c4;
+    /* White text clears 4.6:1 on every stop; ink text clears 11:1 on the CTA. */
+    --grad-primary: linear-gradient(120deg, var(--brand-blue) 0%, var(--brand-violet) 55%, var(--brand-purple) 100%);
+    --grad-cta: linear-gradient(120deg, var(--brand-ice), var(--brand-mint));
+    --grad-text: linear-gradient(100deg, #f1ecff 0%, #c9a8ff 45%, var(--brand-ice) 100%);
     /* Sample categories; always paired with a text label. */
-    --cat-envi: var(--brand-violet);
+    --cat-envi: #b48cff;
     --cat-water: var(--brand-ice);
-    --cat-air: #7c93ff;
-    --cat-rm: #e08bff;
-    --indigo: #6f7dff;
+    --cat-air: #7c8cff;
+    --cat-rm: #e070ff;
+    --indigo: #6b7cff;
 
     /* Semantic */
     --bg-app: var(--brand-abyss);
-    --surface-1: #0f1430;
-    --surface-2: #171d43;
-    --surface-3: #212858;
-    --accent: var(--brand-violet);
-    --accent-hover: #b291ff;
-    --accent-soft: #1d1840;
+    --surface-1: #120a2a;
+    --surface-2: #1a1038;
+    --surface-3: #251650;
+    --accent: #b48cff; /* text, borders, focus: 6.2:1 even on surface-3 */
+    --accent-hover: #c9a8ff;
+    --accent-soft: #24134d;
+    --accent-fill: var(--grad-primary);
+    --on-accent: #ffffff;
     --ice: var(--brand-ice);
-    --accent-ink: #070a1c;
-    --text-1: #eef0ff;
-    --text-2: #b4b9dc;
-    --text-3: #8c92bd;
-    --line: rgba(238, 240, 255, 0.13);
-    --line-strong: rgba(238, 240, 255, 0.4);
+    --accent-ink: #0a0614;
+    --text-1: #f1ecff;
+    --text-2: #bdb3e0;
+    --text-3: #9a90c4;
+    --line: rgba(241, 236, 255, 0.12);
+    --line-strong: rgba(241, 236, 255, 0.4);
 
     /* Status */
     --success: #6fd3b0;
@@ -85,13 +95,13 @@
     --lab-blue: var(--accent);
     --lab-blue-soft: var(--accent-soft);
     --lab-teal: var(--ice);
-    --lab-teal-soft: rgba(110, 242, 255, 0.12);
+    --lab-teal-soft: rgba(0, 210, 255, 0.12);
     --lab-amber: var(--warning);
     --lab-amber-soft: var(--warning-bg);
     --lab-violet: var(--accent-hover);
     --lab-violet-soft: var(--accent-soft);
     --lab-hero: var(--surface-1);
-    --lab-hero-wash: rgba(155, 107, 255, 0.1);
-    --lab-edge: inset 0 1px 0 rgba(238, 240, 255, 0.06);
+    --lab-hero-wash: rgba(139, 61, 255, 0.12);
+    --lab-edge: inset 0 1px 0 rgba(241, 236, 255, 0.06);
   }
 }

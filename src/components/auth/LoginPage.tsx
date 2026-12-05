@@ -401,12 +401,12 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
             {mode === 'google_access_code' && (
               <motion.div key="access_code" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
                 <div className="text-center">
-                  <div className="w-12 h-12 rounded-full bg-primary-500/10 flex items-center justify-center mx-auto mb-3 text-primary-500">
+                  <div className="w-12 h-12 rounded-full bg-[var(--accent-soft)] flex items-center justify-center mx-auto mb-3 text-[var(--accent)]">
                     <ShieldAlert className="w-6 h-6" />
                   </div>
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">Access Code Required</h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-1">
-                    Hi <span className="font-semibold text-primary-500">{setupName || tempGoogleUserName || 'User'}</span>, enter the 8-digit access code to continue.
+                    Hi <span className="font-semibold text-[var(--accent)]">{setupName || tempGoogleUserName || 'User'}</span>, enter the 8-digit access code to continue.
                   </p>
                   <div className="my-5">
                     <DotRow count={8} filled={accessCode.length} />
@@ -419,7 +419,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                   )}
                 </div>
                 {error && (
-                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-danger-500 text-center font-medium">
+                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-[var(--critical)] text-center font-medium">
                     {error}
                   </motion.p>
                 )}
@@ -437,10 +437,10 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                     const stepIdx = setupStep === 'name' ? 0 : setupStep === 'pin' ? 1 : 2;
                     return (
                       <div key={step} className="flex items-center gap-2">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i <= stepIdx ? 'bg-primary-500 text-white' : 'bg-[var(--bg-hover)] text-[var(--text-muted)]'}`}>
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${i <= stepIdx ? 'bg-[image:var(--accent-fill)] text-[var(--on-accent)]' : 'bg-[var(--bg-hover)] text-[var(--text-muted)]'}`}>
                           {i + 1}
                         </div>
-                        {i < 2 && <div className={`w-8 h-0.5 transition-all ${i < stepIdx ? 'bg-primary-500' : 'bg-[var(--border-subtle)]'}`} />}
+                        {i < 2 && <div className={`w-8 h-0.5 transition-all ${i < stepIdx ? 'bg-[var(--accent)]' : 'bg-[var(--border-subtle)]'}`} />}
                       </div>
                     );
                   })}
@@ -468,7 +468,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                         onKeyDown={(e) => e.key === 'Enter' && handleSetupSubmit()}
                       />
                     </div>
-                    {error && <p className="text-sm text-danger-500 text-center">{error}</p>}
+                    {error && <p className="text-sm text-[var(--critical)] text-center">{error}</p>}
                     <Button onClick={handleSetupSubmit} className="w-full" size="lg">
                       Continue
                     </Button>
@@ -492,7 +492,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                       </div>
                     </div>
                     {error && (
-                      <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-danger-500 text-center">
+                      <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-[var(--critical)] text-center">
                         {error}
                       </motion.p>
                     )}
@@ -534,7 +534,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                     </div>
                   </div>
                   {error && (
-                    <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="text-sm text-danger-500 text-center">
+                    <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="text-sm text-[var(--critical)] text-center">
                       {error}
                     </motion.p>
                   )}
@@ -551,7 +551,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                   <DotRow count={8} filled={pin.length} />
                 </div>
                 {error && (
-                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-danger-500 text-center">
+                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="text-sm text-[var(--critical)] text-center">
                     {error}
                   </motion.p>
                 )}
@@ -575,7 +575,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                 className="ul-btn ul-btn--secondary w-full gap-3"
               >
                 {googleLoading ? (
-                  <div className="w-5 h-5 rounded-full border-2 border-primary-500 border-t-transparent animate-spin" />
+                  <div className="w-5 h-5 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
                 ) : (
                   <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
                     <path fill="#EA4335" d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.54 14.98 1 12 1 7.35 1 3.37 3.68 1.37 7.6l3.86 3C6.15 7.6 8.85 5.04 12 5.04z" />
