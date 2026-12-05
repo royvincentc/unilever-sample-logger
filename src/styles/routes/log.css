@@ -29,16 +29,6 @@
     margin-top: 10px;
   }
   .ul-page-home .lab-hero p { font-size: 15px; color: var(--text-2); }
-  /* Spotlight: violet wash with an ice rim, shown on hover with a fine pointer. */
-  .ul-page-home .lab-hero-glow {
-    background: radial-gradient(circle, rgba(155, 107, 255, 0.42), rgba(155, 107, 255, 0.12) 46%, transparent 68%);
-    box-shadow: 0 0 0 1px rgba(110, 242, 255, 0.45), 0 0 60px rgba(155, 107, 255, 0.35);
-  }
-  .ul-page-home .lab-hero-art { color: var(--text-2); }
-  .ul-page-home .colony-plate .colony.envi { color: var(--cat-envi); }
-  .ul-page-home .colony-plate .colony.water { color: var(--cat-water); }
-  .ul-page-home .colony-plate .colony.rawmats { color: var(--cat-rm); }
-  .ul-page-home .colony-plate .colony.air { color: var(--cat-air); }
   .ul-page-home .lab-connection { color: var(--text-2); }
   .ul-page-home .lab-connection a { color: var(--warning); }
 
