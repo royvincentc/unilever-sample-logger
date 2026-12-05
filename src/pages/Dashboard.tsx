@@ -131,7 +131,7 @@ export default function Dashboard({ theme, onSetTheme, queueCount }: DashboardPr
     driftX.set(x / box.width - 0.5); driftY.set(y / box.height - 0.5);
   };
   return (
-    <div className="lab-dashboard">
+    <div className="ul-page-home lab-dashboard">
       <Header theme={theme} onSetTheme={onSetTheme} title="Home" />
       <PatchNotesModal />
       <motion.div className="lab-page" variants={stagger} initial="hidden" animate="show">

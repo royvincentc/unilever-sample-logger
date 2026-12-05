@@ -10,7 +10,7 @@ import TextInput from '../ui/TextInput';
 import { useToast } from '../ui/Toast';
 
 const types = { ENVI: 'Envi', WATER: 'Water', RawMats: 'Raw materials', AIR: 'Air' };
-const selectClass = 'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-2 text-sm text-[var(--text-primary)]';
+const selectClass = 'ul-field w-full';
 const fieldLabel = (field: string) => field.replace(/([A-Z])/g, ' $1').replace(/^./, first => first.toUpperCase());
 
 export default function SheetPayloadEditor({ spreadsheetId }: { spreadsheetId: string }) {
@@ -81,7 +81,7 @@ export default function SheetPayloadEditor({ spreadsheetId }: { spreadsheetId: s
       {headers?.length === 0 && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <p role="status">Could not load the columns for {tab}.</p>
-          <Button size="sm" variant="secondary" onClick={() => setRefresh(current => current + 1)}>Retry</Button>
+          <Button size="sm" variant="ghost" onClick={() => setRefresh(current => current + 1)}>Retry</Button>
         </div>
       )}
       {!!headers?.length && (
@@ -90,10 +90,10 @@ export default function SheetPayloadEditor({ spreadsheetId }: { spreadsheetId: s
             .map(rule => (
               <div key={rule.header} className="flex flex-wrap items-center gap-2 text-sm">
                 <p>“{rule.header}” is no longer an editable column.</p>
-                <Button size="sm" variant="secondary" onClick={() => updateColumn(rule.header)}>Remove saved mapping</Button>
+                <Button size="sm" variant="ghost" onClick={() => updateColumn(rule.header)}>Remove saved mapping</Button>
               </div>
             ))}
-          <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] px-3">
+          <div className="ul-editor-table">
             {headers.map((header, position) => {
               const column = `${sheetColumnLetter(position + 1)} · ${header.trim() ? header : 'Unnamed column'}`;
               const rule = rules.find(existing => existing.header === header);
@@ -103,7 +103,7 @@ export default function SheetPayloadEditor({ spreadsheetId }: { spreadsheetId: s
               const canCorrect = source && SHEET_PAYLOAD_FIELDS[sampleType].includes(source);
               const locked = !header.trim() || isIdentityColumn(header) || headers.indexOf(header) !== headers.lastIndexOf(header);
               return (
-                <div key={position} className="grid gap-2 py-3 text-sm sm:grid-cols-2">
+                <div key={position} className="ul-editor-row text-sm sm:grid-cols-2">
                   <span className="font-medium">{column}</span>
                   {locked ? (
                     <span className="text-[var(--text-secondary)]">

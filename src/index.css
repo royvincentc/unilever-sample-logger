@@ -8,6 +8,10 @@
 @import "./styles/shell.css";
 @import "./styles/scene.css";
 @import "./styles/glyph.css";
+@import "./styles/routes/log.css";
+@import "./styles/routes/records.css";
+@import "./styles/routes/lab.css";
+@import "./styles/routes/team.css";
 
 /* ===== CUSTOM THEME TOKENS ===== */
 @theme {

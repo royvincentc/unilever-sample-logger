@@ -17,11 +17,12 @@ interface Props {
   onQueueUpdate: () => void;
 }
 
-const cfg: Record<string, { icon: any; color: string; bg: string; label: string }> = {
-  queued:  { icon: Clock, color: 'text-warning-500', bg: 'bg-warning-500/10', label: 'Queued' },
-  sending: { icon: Loader2, color: 'text-primary-500', bg: 'bg-primary-500/10', label: 'Sending' },
-  success: { icon: CheckCircle2, color: 'text-success-500', bg: 'bg-success-500/10', label: 'Sent' },
-  failed:  { icon: AlertCircle, color: 'text-danger-500', bg: 'bg-danger-500/10', label: 'Failed' },
+// tone feeds data-tone (row and icon colour) and the ul-badge modifier; it is never the only cue, the label text stays.
+const cfg: Record<string, { icon: any; tone: string; label: string }> = {
+  queued:  { icon: Clock, tone: 'warning', label: 'Queued' },
+  sending: { icon: Loader2, tone: 'accent', label: 'Sending' },
+  success: { icon: CheckCircle2, tone: 'success', label: 'Sent' },
+  failed:  { icon: AlertCircle, tone: 'critical', label: 'Failed' },
 };
 
 export default function SubmissionQueue({ onQueueUpdate }: Props) {
@@ -77,7 +78,7 @@ export default function SubmissionQueue({ onQueueUpdate }: Props) {
   return (
     <div>
       <Header theme={theme} onSetTheme={setTheme} title="Queue" />
-      <div className="lab-page-content px-4 lg:px-8 max-w-3xl mx-auto space-y-4 py-4">
+      <div className="ul-page-queue lab-page-content px-4 lg:px-8 max-w-3xl mx-auto space-y-4 py-4">
         <PageIntro title="Your offline queue" description="Review saved submissions, retry failed records, and track what is waiting to sync." kind="offline" />
         {pending > 0 && (
           <Button variant="primary" size="sm" loading={retryingAll} icon={<RefreshCw className="w-4 h-4" />} onClick={handleRetryAll}>
@@ -85,7 +86,7 @@ export default function SubmissionQueue({ onQueueUpdate }: Props) {
           </Button>
         )}
         {items.length === 0 ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass rounded-2xl p-12 text-center">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="ul-queue-empty">
             <ScienceGraphic kind="offline" className="w-40 h-28 mx-auto mb-3" />
             <p className="text-sm text-[var(--text-secondary)]">Queue is empty</p>
           </motion.div>
@@ -94,19 +95,19 @@ export default function SubmissionQueue({ onQueueUpdate }: Props) {
             {items.map(item => {
               const c = cfg[item.status]; const Icon = c.icon;
               return (
-                <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -100 }} className="glass rounded-2xl p-4">
+                <motion.div key={item.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -100 }} className="ul-queue-row" data-tone={c.tone}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
-                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${c.bg}`}>
-                        <Icon className={`w-5 h-5 ${c.color} ${item.status === 'sending' ? 'animate-spin' : ''}`} />
+                      <div className="ul-queue-row__icon">
+                        <Icon className={`w-5 h-5 ${item.status === 'sending' ? 'animate-spin' : ''}`} />
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${c.bg} ${c.color}`}>{item.sampleType}</span>
-                          <span className={`text-xs font-medium ${c.color}`}>{c.label}</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="ul-badge ul-badge--neutral ul-queue-type" data-cat={item.sampleType.toLowerCase()}>{item.sampleType}</span>
+                          <span className={`ul-badge ul-badge--${c.tone}`}>{c.label}</span>
                         </div>
                         <p className="text-sm font-semibold text-[var(--text-primary)] mt-2 break-words">{item.sampleName || item.sampleType}</p><p className="text-xs font-mono text-[var(--text-secondary)] mt-1">{item.controlNumber || "Number assigned on submission"}</p><p className="text-xs text-[var(--text-muted)] mt-1">{new Date(item.createdAt).toLocaleString()}</p>
-                        {item.errorMessage && <p className="text-xs text-danger-500 mt-1">{item.errorMessage}</p>}
+                        {item.errorMessage && <p className="ul-queue-error text-xs mt-1">{item.errorMessage}</p>}
                         {item.status === 'success' && <p className="text-xs text-[var(--text-secondary)] mt-2">Server accepted this record. A confirmed copy is retained here while history sync is unavailable.</p>}
                       </div>
                     </div>
@@ -114,12 +115,12 @@ export default function SubmissionQueue({ onQueueUpdate }: Props) {
                       {(item.status === 'queued' || item.status === 'failed') && (
                         <>
                           <motion.button whileTap={{ scale: 0.98 }} aria-label={`Retry ${item.sampleName || item.sampleType}`} onClick={() => handleRetry(item)} disabled={retrying === item.id}
-                            className="p-2 rounded-lg hover:bg-primary-500/10 text-primary-500 transition-colors cursor-pointer disabled:opacity-50">
-                            <RotateCcw className={`w-4 h-4 ${retrying === item.id ? 'animate-spin' : ''}`} />
+                            className="ul-btn ul-btn--secondary">
+                            <RotateCcw className={`w-4 h-4 ${retrying === item.id ? 'animate-spin' : ''}`} />Retry
                           </motion.button>
                           <motion.button whileTap={{ scale: 0.98 }} aria-label={`Delete queued ${item.sampleName || item.sampleType}`} onClick={() => handleDelete(item.id)}
-                            className="p-2 rounded-lg hover:bg-danger-500/10 text-danger-500 transition-colors cursor-pointer">
-                            <Trash2 className="w-4 h-4" />
+                            className="ul-btn ul-btn--danger">
+                            <Trash2 className="w-4 h-4" />Delete
                           </motion.button>
                         </>
                       )}

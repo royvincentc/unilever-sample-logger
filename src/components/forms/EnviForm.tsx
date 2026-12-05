@@ -140,24 +140,24 @@ export default function EnviForm({ catalog, onSubmit, onBack }: EnviFormProps) {
           <div className="flex items-center gap-3">
             <span className="lab-sample-marker envi" aria-hidden="true">E</span>
             <div>
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">ENVI Sample</h3>
+              <h3 className="ul-form-title">ENVI Sample</h3>
               <p className="text-sm text-[var(--text-secondary)]">Environmental swab logging</p>
             </div>
           </div>
         </motion.div>
 
         {/* Date & Time */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Collection Info</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Collection Info</h4>
+          <div className="ul-form-grid">
             <DatePicker label="Date Sampled" value={form.dateSampled} onChange={(v) => setForm({ ...form, dateSampled: v })} required />
             <TimePicker label="Time Sampled" value={form.timeSampled} onChange={(v) => setForm({ ...form, timeSampled: v })} required />
           </div>
         </motion.div>
 
         {/* Category */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Categories</h4>
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Categories</h4>
           <MultiSelectGroup
             label="Select categories"
             values={form.categories}
@@ -169,16 +169,16 @@ export default function EnviForm({ catalog, onSubmit, onBack }: EnviFormProps) {
 
         {/* Equipment & Samples */}
         {(equipmentGroups.length > 0 || allowsCustomPoints) && (
-          <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
+          <motion.div variants={fadeUp} className="ul-form-section space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">
+              <h4 className="ul-form-label">
                 Samples
               </h4>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleGlobalToggleAll}
-                  className="text-xs font-semibold text-primary-500 hover:text-primary-400 transition-colors cursor-pointer"
+                  className="ul-form-link text-xs font-semibold cursor-pointer"
                 >
                   {allSamplesSelected ? 'Deselect All' : 'Select All'}
                 </button>
@@ -210,13 +210,13 @@ export default function EnviForm({ catalog, onSubmit, onBack }: EnviFormProps) {
                       onChange={(e) => setCustomOtherInput(e.target.value)}
                       onKeyDown={handleAddCustomOther}
                       placeholder="Type a custom swab point and press Enter"
-                      className="flex-1 px-4 py-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 transition-all duration-200"
+                      className="ul-field flex-1 px-4 py-3"
                     />
                     <button
                       type="button"
                       onClick={() => handleAddCustomOther({ key: 'Enter', preventDefault: () => {} } as React.KeyboardEvent<HTMLInputElement>)}
                       disabled={!customOtherInput.trim()}
-                      className="px-4 py-2 rounded-xl bg-primary-500 text-white font-medium text-sm hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="ul-btn ul-btn--secondary"
                     >
                       Add
                     </button>
@@ -238,9 +238,9 @@ export default function EnviForm({ catalog, onSubmit, onBack }: EnviFormProps) {
         )}
 
         {/* Personnel & Status */}
-        <motion.div variants={fadeUp} className="glass rounded-2xl p-5 space-y-4">
-          <h4 className="text-sm font-semibold text-[var(--text-primary)] uppercase tracking-wider">Details</h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <motion.div variants={fadeUp} className="ul-form-section space-y-4">
+          <h4 className="ul-form-label">Details</h4>
+          <div className="ul-form-grid">
             <ComboBox label="Swabbed By" value={form.swabbedBy} options={lists.envi} onChange={(v) => setForm({ ...form, swabbedBy: v })} required />
             <DatePicker label="Date Analyzed" value={form.dateAnalyzed} onChange={(v) => setForm({ ...form, dateAnalyzed: v })} />
             <ComboBox label="Analyzed By" value={form.analyzedBy} options={lists.enviAnalyst} onChange={(v) => setForm({ ...form, analyzedBy: v })} />
@@ -253,10 +253,7 @@ export default function EnviForm({ catalog, onSubmit, onBack }: EnviFormProps) {
               onChange={(e) => setForm({ ...form, remarks: e.target.value })}
               placeholder="Optional remarks or notes..."
               rows={3}
-              className="w-full px-4 py-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)]
-                         text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]
-                         focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500
-                         transition-all duration-200 resize-none"
+              className="ul-field w-full px-4 py-3 resize-none"
             />
           </div>
         </motion.div>

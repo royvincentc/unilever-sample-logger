@@ -19,7 +19,6 @@ import { Calendar as BigCalendar, dateFnsLocalizer, Views } from 'react-big-cale
 import type { View } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
-import 'react-big-calendar/lib/css/react-big-calendar.css';
 
 const locales = {
   'en-US': enUS,
@@ -74,10 +73,10 @@ function buildIncubationEvents(history: any[]): IncubationEvent[] {
       due.setHours(9, 0, 0, 0);
 
       const colorClass = 
-          entry.sampleType === 'ENVI' ? 'bg-emerald-500' :
-          entry.sampleType === 'AIR' ? 'bg-yellow-500' :
-          entry.sampleType === 'WATER' ? 'bg-blue-500' :
-          'bg-pink-500'; // RM, SFG, FG
+          entry.sampleType === 'ENVI' ? 'ul-cat--envi' :
+          entry.sampleType === 'AIR' ? 'ul-cat--air' :
+          entry.sampleType === 'WATER' ? 'ul-cat--water' :
+          'ul-cat--rm'; // RM, SFG, FG
 
       const analystName = entry.submittedBy || 'Unknown';
       const sampleName = entry.sampleName || 'N/A';
@@ -172,7 +171,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
 
   // ===== CUSTOM COMPONENTS =====
   const CustomEvent = ({ event }: { event: IncubationEvent }) => (
-    <div className={`p-1 text-[10px] md:text-xs font-bold leading-tight rounded text-white ${event.colorClass} truncate shadow-sm`}>
+    <div className={`ul-cal-event ${event.colorClass}`}>
       {event.title}
     </div>
   );
@@ -275,7 +274,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
     };
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
+    <div className="ul-page-calendar min-h-screen bg-transparent flex flex-col">
       <Header theme={theme} onSetTheme={setTheme} title="Calendar" />
       <div className="lab-page-content px-4 lg:px-8 py-4 max-w-7xl mx-auto w-full flex-1 flex flex-col">
         <PageIntro title="Your reading schedule" description="See incubation dates, filter by analyst, and open the samples scheduled for each day." kind="incubation" />
@@ -283,7 +282,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
         {/* Header Area */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-[var(--text-primary)]">Incubation Schedule</h2>
+            <h2 className="ul-cal-title">Incubation Schedule</h2>
             <p className="text-sm text-[var(--text-secondary)] mt-1">Track reading dates in a visual grid</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -297,7 +296,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
             <button
               onClick={handleSyncToGoogleCalendar}
               disabled={syncing || filteredEvents.length === 0}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white text-sm font-bold shadow-lg shadow-blue-500/20 transition-all cursor-pointer disabled:opacity-50"
+              className="ul-btn ul-btn--primary gap-2 text-sm font-bold"
             >
               <Link2 className="w-4 h-4" />
               {syncing ? 'Syncing...' : 'Sync to Google'}
@@ -305,7 +304,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
             <button
               onClick={loadEvents}
               disabled={loading}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-sm font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer disabled:opacity-50"
+              className="ul-btn ul-btn--secondary gap-2 text-sm font-bold"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Refresh
@@ -316,13 +315,13 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
         {/* Sync Status Banner */}
         <AnimatePresence>
           {syncResult && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 flex items-center gap-3">
+            <motion.div role="status" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="ul-alert ul-alert--success mb-6 p-4 flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5" />
               <p className="text-sm font-bold">{syncResult.success} events synced successfully{syncResult.failed > 0 ? `, ${syncResult.failed} failed` : ''}!</p>
             </motion.div>
           )}
           {syncError && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="mb-6 p-4 rounded-xl bg-danger-500/10 border border-danger-500/20 text-danger-500 flex items-center gap-3">
+            <motion.div role="alert" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="ul-alert ul-alert--critical mb-6 p-4 flex items-center gap-3">
               <AlertCircle className="w-5 h-5" />
               <p className="text-sm font-bold">{syncError}</p>
             </motion.div>
@@ -330,28 +329,11 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
         </AnimatePresence>
 
         {/* Calendar Grid Container */}
-        <div className="flex-1 glass rounded-2xl border border-[var(--border-subtle)] p-4 md:p-6 shadow-sm overflow-hidden min-h-[600px] flex flex-col">
+        <div className="ul-panel ul-cal-panel flex-1 p-4 md:p-6 overflow-hidden min-h-[600px] flex flex-col">
           
-          <style dangerouslySetInnerHTML={{__html: `
-            .rbc-calendar { font-family: inherit; }
-            .rbc-month-view, .rbc-time-view, .rbc-agenda-view { border-color: var(--border-subtle); border-radius: 0.75rem; overflow: hidden; }
-            .rbc-header { border-bottom-color: var(--border-subtle) !important; padding: 12px 4px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; border-left: none !important; }
-            .rbc-day-bg { border-left-color: var(--border-subtle) !important; }
-            .rbc-month-row { border-top-color: var(--border-subtle) !important; }
-            .rbc-off-range-bg { background-color: var(--bg-body); opacity: 0.5; }
-            .rbc-today { background-color: var(--bg-hover); }
-            .rbc-date-cell { font-weight: 700; color: var(--text-primary); padding-right: 8px; padding-top: 4px; }
-            .rbc-event { background: transparent !important; padding: 0 !important; }
-            .rbc-button-link { color: inherit; font-weight: inherit; }
-            .rbc-toolbar button { color: var(--text-secondary); border-color: var(--border-subtle); border-radius: 8px; font-weight: 700; padding: 6px 12px; margin: 0 4px; transition: all 0.2s; }
-            .rbc-toolbar button:hover { background-color: var(--bg-hover); color: var(--text-primary); }
-            .rbc-toolbar button.rbc-active { background-color: var(--text-primary); color: var(--bg-app); border-color: transparent; }
-            .rbc-toolbar .rbc-toolbar-label { font-size: 1.25rem; font-weight: 900; color: var(--text-primary); }
-          `}} />
-
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
-              <RefreshCw className="w-8 h-8 text-primary-500 animate-spin" />
+              <RefreshCw className="w-8 h-8 text-[var(--accent-hover)] animate-spin" aria-hidden="true" />
             </div>
           ) : (
             <BigCalendar
@@ -383,10 +365,10 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
 
         {/* Legend */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-6 pb-8">
-          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-emerald-500" /><span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">ENVI</span></div>
-          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-yellow-500" /><span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">AIR</span></div>
-          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-blue-500" /><span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">WATER</span></div>
-          <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-pink-500" /><span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">RM / SFG / FG</span></div>
+          <div className="ul-cal-legend__item"><span className="ul-cal-swatch ul-cat--envi" aria-hidden="true" /><span>ENVI</span></div>
+          <div className="ul-cal-legend__item"><span className="ul-cal-swatch ul-cat--air" aria-hidden="true" /><span>AIR</span></div>
+          <div className="ul-cal-legend__item"><span className="ul-cal-swatch ul-cat--water" aria-hidden="true" /><span>WATER</span></div>
+          <div className="ul-cal-legend__item"><span className="ul-cal-swatch ul-cat--rm" aria-hidden="true" /><span>RM / SFG / FG</span></div>
         </div>
 
       </div>
@@ -399,7 +381,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
               initial={{ opacity: 0 }} 
               animate={{ opacity: 1 }} 
               exit={{ opacity: 0 }} 
-              className="absolute inset-0 bg-black/60 fixed"
+              className="ul-scrim absolute inset-0 fixed"
               onClick={() => setIsModalOpen(false)}
             />
             <motion.div
@@ -407,7 +389,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               ref={dialogRef} role="dialog" aria-modal="true" aria-label="Scheduled readings"
-              className="relative w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-2xl overflow-hidden my-8"
+              className="ul-panel ul-cal-dialog relative w-full max-w-lg shadow-2xl overflow-hidden my-8"
             >
               <div className="p-6 border-b border-[var(--border-subtle)] bg-[var(--bg-card)] sticky top-0 z-10">
                 <div className="flex items-center justify-between">
@@ -430,7 +412,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
               <div className="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
                 {selectedEvents.map((evt, idx) => (
                   <div key={idx} className="rounded-xl border border-[var(--border-subtle)] overflow-hidden">
-                    <div className={`h-2 w-full ${evt.colorClass}`} />
+                    <div className={`ul-cal-bar ${evt.colorClass}`} />
                     <div className="p-4 bg-[var(--bg-card)]">
                       <h4 className="text-lg font-bold text-[var(--text-primary)] font-mono">{evt.controlNumber}</h4>
                       <p className="text-sm font-semibold text-[var(--text-secondary)] mt-1 mb-4">{evt.title.split(' - ')[1]}</p>

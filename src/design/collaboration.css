@@ -32,18 +32,18 @@
 .kanban-column>header>span { font-size:12px; color:var(--text-secondary); }
 .kanban-scroll { height: min(65vh,700px); min-height:260px; overflow:auto; overflow-anchor:none; }
 .virtual-notes { position:relative; }
-.sticky-note { padding:12px; border-radius:10px; color:#26334a; min-height:185px; box-shadow:0 3px 8px #1e293b0a; }
-.note-yellow { background:#fff0b3; color:#4b3b0a; }
-.note-blue { background:#dceaff; color:#1e3a65; }
-.note-green { background:#dcf2e4; color:#1d4932; }
-.note-pink { background:#fae0e9; color:#633047; }
+.sticky-note { padding:12px; border-radius:10px; color:var(--text-1); min-height:185px; box-shadow:var(--shadow-card); }
+.note-yellow { background:color-mix(in srgb, var(--surface-2) 80%, var(--warning)); }
+.note-blue { background:color-mix(in srgb, var(--surface-2) 80%, var(--ice)); }
+.note-green { background:color-mix(in srgb, var(--surface-2) 80%, var(--success)); }
+.note-pink { background:color-mix(in srgb, var(--surface-2) 80%, var(--accent-hover)); }
 .sticky-header { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
 .sticky-header .sticky-drag-header { padding:4px; flex:1; text-align:left; justify-content:flex-start; cursor:grab; touch-action:none; }
 .sticky-drag-header strong { font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
 .sticky-note textarea { width:100%; min-height:116px; border:0; background:transparent; color:inherit; padding:6px 4px; resize:vertical; box-shadow:none; font-size:14px; line-height:1.5; }
 .sticky-note textarea::placeholder { color:inherit; opacity:.8; }
 .sticky-note.dragging { opacity:.35; }
-.drag-overlay { min-height:60px; transform:rotate(1deg) scale(1.02); box-shadow:0 12px 24px #1e293b20; }
+.drag-overlay { min-height:60px; transform:rotate(1deg) scale(1.02); box-shadow:var(--shadow-lift); }
 .kanban-add { width:100%; margin-top:12px; color:var(--text-secondary); }
 .note-inspector { background:var(--bg-card); border:1px solid var(--border-subtle); padding:20px; border-radius:12px; align-self:start; }
 .note-inspector header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
@@ -54,17 +54,17 @@
 .note-inspector legend { font-size:13px; font-weight:600; margin-bottom:10px; }
 .note-colors { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .note-colors button[aria-pressed=true] { outline:2px solid currentColor; outline-offset:2px; }
-.note-delete { color:var(--lab-red,#b42335); margin-top:20px; }
+.note-delete { color:var(--critical); margin-top:20px; }
 .column-manager { padding:16px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; margin-bottom:20px; }
 .column-manager form,.column-manager>div,.note-trash>div { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
 .column-manager span,.note-trash span { flex:1; }
 .note-trash { margin-bottom:20px; }
-.collab-modal-backdrop { position:fixed; inset:0; z-index:1000; background:#101b35a0; display:grid; place-items:center; padding:24px; }
+.collab-modal-backdrop { position:fixed; inset:0; z-index:1000; background:color-mix(in srgb, var(--bg-app) 72%, transparent); display:grid; place-items:center; padding:24px; }
 .collab-dialog { background:var(--bg-card); color:var(--text-primary); padding:28px; border-radius:14px; max-width:480px; width:100%; }
 .collab-dialog p { font-size:14px; margin:12px 0 24px; line-height:1.6; }
 .collab-dialog select { width:100%; margin:8px 0 12px; }
 .collab-participants { font-size:12px; margin-top:12px; color:var(--text-secondary); }
-.canvas-frame { height:max(550px,70vh); background:#fff; border:1px solid var(--border-subtle); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+.canvas-frame { height:max(550px,70vh); background:var(--bg-app); border:1px solid var(--border-subtle); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
 .canvas-actions { flex-shrink:0; background:var(--bg-card); color:var(--text-primary); padding:8px; border-bottom:1px solid var(--border-subtle); }
 .canvas-editor { flex:1; min-height:0; position:relative; }
 .canvas-frame.canvas-fullscreen,.canvas-frame:fullscreen { position:fixed; inset:0; width:100vw; height:100dvh; border:0; border-radius:0; z-index:2000; }

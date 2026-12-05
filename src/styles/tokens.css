@@ -8,6 +8,12 @@
     --brand-abyss: #070a1c;
     --brand-violet: #9b6bff;
     --brand-ice: #6ef2ff;
+    /* Sample categories; always paired with a text label. */
+    --cat-envi: var(--brand-violet);
+    --cat-water: var(--brand-ice);
+    --cat-air: #7c93ff;
+    --cat-rm: #e08bff;
+    --indigo: #6f7dff;
 
     /* Semantic */
     --bg-app: var(--brand-abyss);

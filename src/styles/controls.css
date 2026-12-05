@@ -172,6 +172,8 @@
     font-size: 13px;
   }
   .ul-pagination .ul-pager-input { width: 56px; text-align: center; }
+  .ul-pagination select.ul-field { min-width: 84px; padding-right: 30px; flex-shrink: 0; }
+  .ul-pagination { flex-wrap: wrap; row-gap: 8px; column-gap: 12px; }
 
   @media (prefers-reduced-motion: reduce) {
     :is(.ul-btn, .ul-chip, .ul-icon-btn, .ul-cell, .ul-option, .ul-check, .lab-button) {
