@@ -57,6 +57,15 @@
   }
   .login-scene { position: absolute; inset: 0; z-index: 0; }
   .login-scene > .blob-field { width: 100%; height: 100%; }
+  /* A soft pool of base colour behind the card, so the cells frame it instead of crowding it. */
+  .login-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 46% 58% at 50% 50%, rgb(10 6 20 / .82), rgb(10 6 20 / .45) 55%, transparent 80%);
+  }
+  .login-card { box-shadow: 0 30px 80px -30px rgb(139 61 255 / .45), 0 0 0 1px rgb(180 140 255 / .08); }
 
   /* Card: translucent surface with a hairline edge; no backdrop blur, so the scene stays crisp behind it. */
   .login-card {

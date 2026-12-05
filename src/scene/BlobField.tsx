@@ -9,6 +9,9 @@ const DPR_CAP=1.5;
 const RENDER_SCALE=.75;
 const PARALLAX_PX=12;
 const POSTER='/media/blob-poster.webp';
+/** hero: cells lean right, behind left-aligned copy. backdrop: an even, finer field around a centred card. */
+const LAYOUTS={hero:{field:[.38,1.12,.75],cell:1},backdrop:{field:[-.04,1.04,1],cell:.62}} as const;
+type Layout=keyof typeof LAYOUTS;
 // DEV-only recording stage (main.tsx ?scene=record): the live scene is kept and exposed for scripts/record-blob-loop.mjs.
 const record=import.meta.env.DEV&&new URLSearchParams(location.search).get('scene')==='record';
 
@@ -20,7 +23,7 @@ function compile(gl:WebGL2RenderingContext,type:number,source:string){
   return shader;
 }
 
-function createScene(canvas:HTMLCanvasElement):Scene|null{
+function createScene(canvas:HTMLCanvasElement,layout:Layout):Scene|null{
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'low-power',preserveDrawingBuffer:record});
   if(!gl)return null;
   const program=gl.createProgram()!;
@@ -32,6 +35,8 @@ function createScene(canvas:HTMLCanvasElement):Scene|null{
   const uRes=gl.getUniformLocation(program,'uRes'),uTime=gl.getUniformLocation(program,'uTime'),uOffset=gl.getUniformLocation(program,'uOffset');
   // Video encoding destroys stipple, so recorded media is smooth and gets CSS grain back on playback.
   gl.uniform1f(gl.getUniformLocation(program,'uGrain'),record?0:1);
+  gl.uniform3fv(gl.getUniformLocation(program,'uField'),LAYOUTS[layout].field);
+  gl.uniform1f(gl.getUniformLocation(program,'uCell'),LAYOUTS[layout].cell);
   const scale=record?1:RENDER_SCALE;
   return {
     resize(){
@@ -50,13 +55,13 @@ function createScene(canvas:HTMLCanvasElement):Scene|null{
   };
 }
 
-function tryCreateScene(canvas:HTMLCanvasElement){
-  try{return createScene(canvas);}
+function tryCreateScene(canvas:HTMLCanvasElement,layout:Layout){
+  try{return createScene(canvas,layout);}
   catch(error){if(import.meta.env.DEV)console.warn('BlobField shader failed; using video',error);return null;}
 }
 
 /** Full-bleed microscope loop (login backdrop, home hero): live WebGL2, else a looping video, else a still poster. */
-export function BlobField({className}:{className?:string}){
+export function BlobField({className,layout='backdrop'}:{className?:string;layout?:Layout}){
   const motion=useWorkspaceMotion();
   // Reduced motion, the motion preference off, or a constrained device get the still poster; the recorder always gets the live scene.
   const still=!record&&(!motion.animate||isConstrainedDevice());
@@ -72,7 +77,7 @@ export function BlobField({className}:{className?:string}){
   useEffect(()=>{
     const canvas=canvasRef.current;
     if(mode!=='webgl'||!canvas)return;
-    const created=tryCreateScene(canvas);
+    const created=tryCreateScene(canvas,layout);
     if(!created){setBase('video');return;}
     scene.current=created;
     created.resize();
@@ -83,7 +88,7 @@ export function BlobField({className}:{className?:string}){
     sizes.observe(canvas);
     if(record)(window as unknown as {__blobScene?:unknown}).__blobScene={canvas,render:(t:number)=>created.draw(t,[0,0])};
     return()=>{canvas.removeEventListener('webglcontextlost',lost);sizes.disconnect();scene.current=null;};
-  },[mode]);
+  },[mode,layout]);
 
   // Frame loop: only while the tab is visible. Record mode is driven by the recorder instead.
   useEffect(()=>{

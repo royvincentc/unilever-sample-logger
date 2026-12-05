@@ -18,12 +18,14 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uOffset;
 uniform float uGrain;
+uniform vec3 uField; // x range as width fractions (lo, hi) and bias exponent: hero leans right, backdrop is even
+uniform float uCell;  // cell size multiplier
 out vec4 outColor;
 #define PERIOD ${SCENE_SECONDS.toFixed(1)}
 #define FADE 1.6
 const vec3 BG=vec3(0.039,0.024,0.078);
 const vec3 BLUE=vec3(0.18,0.27,1.0),VIOLET=vec3(0.545,0.24,1.0),MAGENTA=vec3(0.82,0.235,0.94),CYAN=vec3(0.0,0.82,1.0),MINT=vec3(0.0,0.94,0.77),INDIGO=vec3(0.29,0.17,1.0);
-vec2 PX; float ASP;
+vec2 PX; float ASP; float CELL; // cell size: uCell, shrunk on portrait screens so a phone is not filled by a few cells
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h1(float n){return fract(sin(n*91.7)*43758.5453);}
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
@@ -45,17 +47,18 @@ vec3 shade(vec3 col,float dist,float r,vec2 q,vec3 tint,vec3 rimc,float z){
   return mix(col,c,a*mix(.55,1.,z));
 }
 vec3 thread(vec3 col,float d,float w,vec3 c,float z,float fade){return mix(col,c*(.35+.65*z),smoothstep(w*1.8,0.,d)*fade*(.3+.7*z));}
-vec2 place(float fi,float spread){return vec2(mix(-.12,.62,pow(h1(fi*1.7),.75))*ASP,(h1(fi*2.3)-.5)*spread);}
+float fieldX(float h){return (mix(uField.x,uField.y,pow(h,uField.z))-.5)*ASP;}
+vec2 place(float fi,float spread){return vec2(fieldX(h1(fi*1.7)),(h1(fi*2.3)-.5)*spread);}
 vec2 wrapY(vec2 c){c.y=mod(c.y+.6,1.2)-.6;return c;}
 
 vec3 bacteria(vec2 uv,float t){
   vec3 col=BG;
   for(int i=0;i<30;i++){
-    float fi=float(i),z=fi/29.,kind=h1(fi*3.1),scale=mix(.04,.12,z*z);
+    float fi=float(i),z=fi/29.,kind=h1(fi*3.1),scale=mix(.04,.12,z*z)*CELL;
     float ang=h1(fi*7.7)*6.283+sin(t*.2+fi)*.3;
     vec2 dir=vec2(cos(ang),sin(ang));
     vec2 c=place(fi,1.)+dir*(.02*t*(.5+h1(fi)))+vec2(sin(t*.7+fi),cos(t*.6+fi))*.01;
-    c.x=mod(c.x+.12*ASP,.74*ASP)-.12*ASP; c=wrapY(c);
+    float lo=(uField.x-.5)*ASP; c.x=mod(c.x-lo,(uField.y-uField.x)*ASP)+lo; c=wrapY(c);
     vec2 q=rot(ang)*(uv-c)/scale;
     if(kind<.32){ // flagellated rod, tail wave behind
       float L=1.2+h1(fi*4.4); float hx=clamp(q.x,-L*.5,L*.5); float d=length(vec2(q.x-hx,q.y))-.5;
@@ -85,8 +88,8 @@ vec3 bacteria(vec2 uv,float t){
 vec3 parasites(vec2 uv,float t){
   vec3 col=BG+vec3(.05,.0,.06)*smoothstep(1.,0.,length(uv-vec2(.5,.1)));
   for(int i=0;i<16;i++){
-    float fi=float(i)+40.,z=float(i)/15.,kind=h1(fi*3.1),scale=mix(.05,.14,z*z);
-    vec2 c=vec2(mix(-.08,.47,h1(fi*1.7))*ASP,(h1(fi*2.3)-.5)*.9);
+    float fi=float(i)+40.,z=float(i)/15.,kind=h1(fi*3.1),scale=mix(.05,.14,z*z)*CELL;
+    vec2 c=vec2(fieldX(mix(.06,.94,h1(fi*1.7))),(h1(fi*2.3)-.5)*.9);
     if(kind<.55){ // Giardia trophozoite: falling-leaf rock and glide while sinking
       float sw=sin(t*1.1+fi);
       c+=vec2(sw*.08,-mod(t*.018+h1(fi),1.)*.25);
@@ -125,27 +128,27 @@ vec3 fungi(vec2 uv,float t){
   vec3 col=BG+vec3(.0,.03,.05)*smoothstep(1.,0.,length(uv-vec2(.4,-.2)));
   float grow=smoothstep(0.,7.,t);
   for(int i=0;i<4;i++){ // branching hyphae from the lower edge
-    float fi=float(i);vec2 p=vec2(mix(.0,.6,fi/3.)*ASP,-.62);float ang=1.45+(h1(fi)-.5)*.6;
+    float fi=float(i);vec2 p=vec2(fieldX(mix(.1,.9,fi/3.)),-.62);float ang=1.45+(h1(fi)-.5)*.6;
     for(int k=0;k<7;k++){float fk=float(k);float len=.12*(1.-fk*.06);vec2 n=p+vec2(cos(ang),sin(ang))*len*clamp(grow*7.-fk,0.,1.);
       col=thread(col,seg(uv,p,n),.006+.002*(1.-fk/7.),mix(VIOLET,MINT,fk/7.),.8,1.);
       if(mod(fk,2.)==1.){float ba=ang+(h1(fi*9.+fk)>.5?.7:-.7);vec2 bn=n+vec2(cos(ba),sin(ba))*len*.7*clamp(grow*7.-fk-1.,0.,1.);col=thread(col,seg(uv,n,bn),.005,mix(INDIGO,CYAN,.5),.7,1.);}
       p=n;ang+=(h1(fi*3.+fk)-.5)*.5;}
   }
   for(int i=0;i<3;i++){ // Aspergillus-like heads: stalk, vesicle, radiating spore chains
-    float fi=float(i)+90.,z=.55+float(i)*.2;vec2 base=vec2(mix(.05,.55,float(i)/2.)*ASP,-.6);
+    float fi=float(i)+90.,z=.55+float(i)*.2;vec2 base=vec2(fieldX(mix(.15,.85,float(i)/2.)),-.6);
     vec2 head=base+vec2(sin(fi)*.05,.55+.12*h1(fi))*vec2(1.,mix(.8,1.,grow));
     col=thread(col,seg(uv,base,head),.008,mix(VIOLET,BLUE,.5),z,1.);
-    vec2 q=(uv-head)/.05; float rr=length(q),th=atan(q.y,q.x);
+    vec2 q=(uv-head)/(.05*CELL); float rr=length(q),th=atan(q.y,q.x);
     col=shade(col,rr-1.,1.,q,mix(VIOLET,MAGENTA,.5),CYAN,z);
     if(q.y>-.6&&rr>1.){float k=floor(th/.26+.5);vec2 rq=rot(-k*.26)*q;float bead=rq.x-1.25;
       float bi=floor(bead/.55+.5);float sway=sin(t*1.5+k)*.05*bi;
       if(bi>=0.&&bi<6.){vec2 bq=vec2(bead-bi*.55,rq.y-sway);col=shade(col,length(bq)-.22,.22,bq,mix(CYAN,MINT,bi/6.),VIOLET,z);}}
   }
   for(int i=0;i<40;i++){ // drifting spores
-    float fi=float(i);vec2 c=vec2(mix(-.1,.62,h1(fi*1.1))*ASP,mod(h1(fi*2.2)+t*(.01+.02*h1(fi)),1.2)-.6)+vec2(sin(t+fi)*.02,0.);
-    float s=mix(.004,.012,h1(fi*3.3));col=shade(col,length(uv-c)-s,s,(uv-c)/s,mix(CYAN,MINT,h1(fi)),VIOLET,.4+.5*h1(fi*4.4));}
+    float fi=float(i);vec2 c=vec2(fieldX(h1(fi*1.1)),mod(h1(fi*2.2)+t*(.01+.02*h1(fi)),1.2)-.6)+vec2(sin(t+fi)*.02,0.);
+    float s=mix(.004,.012,h1(fi*3.3))*CELL;col=shade(col,length(uv-c)-s,s,(uv-c)/s,mix(CYAN,MINT,h1(fi)),VIOLET,.4+.5*h1(fi*4.4));}
   for(int i=0;i<7;i++){ // budding yeast: mother plus a daughter bud that grows on a 6 s cycle
-    float fi=float(i)+120.,z=.3+.1*float(i),scale=mix(.05,.11,z);
+    float fi=float(i)+120.,z=.3+.1*float(i),scale=mix(.05,.11,z)*CELL;
     vec2 c=place(fi,.9)+vec2(sin(t*.2+fi),cos(t*.18+fi))*.02;
     vec2 q=rot(h1(fi)*6.28)*(uv-c)/scale;
     float br=.55*smoothstep(0.,.85,fract(t/6.+h1(fi)));
@@ -157,7 +160,7 @@ vec3 fungi(vec2 uv,float t){
 }
 vec3 scene(float s,vec2 uv,float t){return s<.5?bacteria(uv,t):(s<1.5?parasites(uv,t):fungi(uv,t));}
 void main(){
-  PX=gl_FragCoord.xy;ASP=uRes.x/uRes.y;
+  PX=gl_FragCoord.xy;ASP=uRes.x/uRes.y;CELL=uCell*clamp(ASP,.6,1.);
   vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
   vec2 suv=uv+uOffset;
   float k=floor(uTime/PERIOD),lt=uTime-k*PERIOD,s=mod(k,3.);

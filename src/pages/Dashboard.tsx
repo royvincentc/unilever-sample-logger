@@ -116,7 +116,7 @@ export default function Dashboard({ queueCount }: DashboardProps) {
       <PatchNotesModal />
       <motion.div className="lab-page" variants={stagger} initial="hidden" animate="show">
         <motion.section variants={revealGroup} className="lab-hero">
-          <BlobField className="lab-hero-scene" />
+          <BlobField className="lab-hero-scene" layout="hero" />
           <div className="lab-hero-copy">
             <motion.p variants={item} className="lab-hero-date">{new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</motion.p>
             <motion.h1 variants={item}>{greeting()}{firstName ? `, ${firstName}` : ''}</motion.h1>
