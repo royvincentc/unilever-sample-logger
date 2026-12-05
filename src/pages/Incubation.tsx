@@ -16,7 +16,6 @@ import {
 import MultiSelect from '../components/ui/MultiSelect';
 import Header from '../components/Layout/Header';
 import { useToast } from '../components/ui/Toast';
-import { useTheme } from '../hooks/useTheme';
 import { fetchActiveIncubationsFromSheet } from '../utils/api';
 
 type IncubationCategory = 'Priority 1' | 'Priority 2' | 'Final';
@@ -59,7 +58,6 @@ function groupByDueDate(list: IncubationTask[]) {
 }
 
 export default function Incubation() {
-  const { theme, setTheme } = useTheme();
   const [tasks, setTasks] = useState<IncubationTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
@@ -363,7 +361,7 @@ export default function Incubation() {
 
   return (
     <div className="ul-page-incubation min-h-screen">
-      <Header theme={theme} onSetTheme={setTheme} title="Incubations" />
+      <Header title="Incubations" />
 
       <div className="lab-page-content px-4 lg:px-6 py-4 max-w-[1400px] mx-auto space-y-6">
         <PageIntro title="Keep every reading on time" description="Review due, overdue, and upcoming incubation readings across sample categories." kind="incubation" />

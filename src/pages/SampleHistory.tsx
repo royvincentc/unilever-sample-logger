@@ -12,11 +12,9 @@ import { getHistory, listenToHistory, deleteFromHistory } from '../utils/db';
 import { fetchHistoryFromSheet } from '../utils/api';
 import { getSettings } from '../utils/auth';
 import type { HistoryEntry } from '../types';
-import { useTheme } from '../hooks/useTheme';
 import Pagination from '../components/ui/Pagination';
 
 export default function SampleHistory() {
-  const { theme, setTheme } = useTheme();
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [selectedEntry, setSelectedEntry] = useState<HistoryEntry | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -188,7 +186,7 @@ export default function SampleHistory() {
 
   return (
     <div className="ul-page-history">
-      <Header theme={theme} onSetTheme={setTheme} title="History" />
+      <Header title="History" />
       <div className="lab-page-content px-4 lg:px-8 max-w-5xl mx-auto py-6 pb-12">
         <PageIntro title="Every sample, recorded" description="Find your control numbers, review sample status, and download available reports." kind="empty" />
         

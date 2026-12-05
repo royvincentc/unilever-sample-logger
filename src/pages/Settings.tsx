@@ -16,11 +16,9 @@ import { fetchHistoryFromSheet } from '../utils/api';
 import { clearHistory, clearQueue, importHistoryBatch } from '../utils/db';
 import { SPREADSHEETS } from '../data/constants';
 import { getSheetTabName } from '../utils/sheetMapping';
-import { useTheme } from '../hooks/useTheme';
 import { useWorkspaceMotion } from '../motion';
 
 export default function Settings({ onLogout }: { onLogout?: () => void }) {
-  const { theme, setTheme } = useTheme();
   const { enabled: motionEnabled, setMotion } = useWorkspaceMotion();
   const [settings, setSettings] = useState(getSettings());
   const [isLocked, setIsLocked] = useState(true);
@@ -67,7 +65,7 @@ export default function Settings({ onLogout }: { onLogout?: () => void }) {
 
   return (
     <div>
-      <Header theme={theme} onSetTheme={setTheme} title="Settings" />
+      <Header title="Settings" />
       <div className="lab-page-content ul-page-settings">
         <PageIntro title="Workspace settings" description="Manage appearance, personnel, connectivity, and protected administrative tools." kind="molecule" />
         <DriveDestination />

@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import Header from '../components/Layout/Header';
 import CustomSelect from '../components/ui/CustomSelect';
-import { useTheme } from '../hooks/useTheme';
 import { fetchActiveIncubationsFromSheet } from '../utils/api';
 import { auth } from '../utils/firebase';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
@@ -178,7 +177,6 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
 
   // ===== PAGE COMPONENT =====
   export default function Calendar() {
-    const { theme, setTheme } = useTheme();
     const [events, setEvents] = useState<IncubationEvent[]>([]);
     const [loading, setLoading] = useState(true);
     const [syncing, setSyncing] = useState(false);
@@ -275,7 +273,7 @@ async function createCalendarEvent(accessToken: string, event: IncubationEvent):
 
   return (
     <div className="ul-page-calendar min-h-screen bg-transparent flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="Calendar" />
+      <Header title="Calendar" />
       <div className="lab-page-content px-4 lg:px-8 py-4 max-w-7xl mx-auto w-full flex-1 flex flex-col">
         <PageIntro title="Your reading schedule" description="See incubation dates, filter by analyst, and open the samples scheduled for each day." kind="incubation" />
         

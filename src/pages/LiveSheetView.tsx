@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, Key, Shield, AlertCircle, X, Check, Save, Search, ArrowDown, ArrowUp, Columns, Pin, Eye, EyeOff, Lock, LogOut } from 'lucide-react';
 import Header from '../components/Layout/Header';
 import Pagination from '../components/ui/Pagination';
-import { useTheme } from '../hooks/useTheme';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
 import { getSettings } from '../utils/auth';
@@ -26,7 +25,6 @@ const TABS = [
 ];
 
 export default function LiveSheetView() {
-  const { theme, setTheme } = useTheme();
   const [activeTab, setActiveTab] = useState(TABS[0].id);
   const [data, setData] = useState<any[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
@@ -329,7 +327,7 @@ export default function LiveSheetView() {
 
   return (
     <div className="ul-page-live min-h-screen bg-transparent flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="Live sheet" />
+      <Header title="Live sheet" />
       
       <div className="lab-page-content px-4 lg:px-8 max-w-full mx-auto flex-1 flex flex-col pb-8 pt-4 space-y-4">
         <PageIntro title="Your live lab records" description="Search, sort, and review sheet records. Editing remains protected." kind="molecule" />

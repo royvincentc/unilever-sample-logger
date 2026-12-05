@@ -11,7 +11,6 @@ import { sendToWebhook } from '../utils/api';
 import type { QueueItem } from '../types';
 import { historyFromQueuedSample } from '../utils/queueHistory';
 
-import { useTheme } from '../hooks/useTheme';
 
 interface Props {
   onQueueUpdate: () => void;
@@ -26,7 +25,6 @@ const cfg: Record<string, { icon: any; tone: string; label: string }> = {
 };
 
 export default function SubmissionQueue({ onQueueUpdate }: Props) {
-  const { theme, setTheme } = useTheme();
   const [items, setItems] = useState<QueueItem[]>([]);
   const [retrying, setRetrying] = useState<string | null>(null);
   const [retryingAll, setRetryingAll] = useState(false);
@@ -77,7 +75,7 @@ export default function SubmissionQueue({ onQueueUpdate }: Props) {
 
   return (
     <div>
-      <Header theme={theme} onSetTheme={setTheme} title="Queue" />
+      <Header title="Queue" />
       <div className="ul-page-queue lab-page-content px-4 lg:px-8 max-w-3xl mx-auto space-y-4 py-4">
         <PageIntro title="Your offline queue" description="Review saved submissions, retry failed records, and track what is waiting to sync." kind="offline" />
         {pending > 0 && (

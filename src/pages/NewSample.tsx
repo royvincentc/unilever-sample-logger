@@ -18,7 +18,6 @@ import { addToQueue, addToHistory, getHighestControlNumberForSubmission } from '
 import { getSettings, getUserName } from '../utils/auth';
 import type { SampleType, EnviFormData, WaterFormData, RawMatsFormData, AirFormData, QueueItem, HistoryEntry } from '../types';
 
-import { useTheme } from '../hooks/useTheme';
 import { defaultSampleCatalog, validateSampleCatalog, type SampleCatalog } from '../data/sampleCatalog';
 import { beginGoogleSignIn, request, RequestError, workspaceId } from '../utils/collaboration/client';
 
@@ -27,7 +26,6 @@ interface NewSampleProps {
 }
 
 export default function NewSample({ onQueueUpdate }: NewSampleProps) {
-  const { theme, setTheme } = useTheme();
   const [searchParams] = useSearchParams();
   const [selectedType, setSelectedType] = useState<SampleType | null>(null);
   const [catalog, setCatalog] = useState<SampleCatalog>();
@@ -361,7 +359,7 @@ export default function NewSample({ onQueueUpdate }: NewSampleProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="New Sample" />
+      <Header title="New Sample" />
       <div className="ul-page-new lab-page-content flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
         <PageIntro title="Log a new sample" description="Choose a sample type. Your existing lab fields and submission workflow are ready." kind="envi" />
         <PersonnelSync />

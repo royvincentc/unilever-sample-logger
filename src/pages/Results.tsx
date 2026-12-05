@@ -11,7 +11,6 @@ import Header from '../components/Layout/Header';
 import { fetchLiveSheetData, fetchSheetSchema, fetchMicRows } from '../utils/api';
 import { updateSheetRow } from '../utils/api';
 import { getSheetTabName } from '../utils/sheetMapping';
-import { useTheme } from '../hooks/useTheme';
 import Pagination from '../components/ui/Pagination';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
@@ -100,7 +99,6 @@ function compareControlNumbers(aStr: string, bStr: string): number {
 }
 
 export default function Results() {
-  const { theme, setTheme } = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedTab, setSelectedTab] = useState<TabOption>((searchParams.get('tab') as TabOption) || 'ENVI');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
@@ -440,7 +438,7 @@ export default function Results() {
 
   return (
     <div className="ul-page-reports min-h-screen bg-transparent flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="Reports" />
+      <Header title="Reports" />
       
       <div className="lab-page-content flex-1 px-4 lg:px-8 py-6 max-w-[1600px] mx-auto w-full flex flex-col">
         <PageIntro title="Results & reports" description="Review readings, update records, and generate reports from your lab data." kind="envi" />

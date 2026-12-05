@@ -9,7 +9,6 @@ import Layout from './components/Layout/Layout';
 import RouteTransition from './components/Layout/RouteTransition';
 import LoginPage from './components/auth/LoginPage';
 import { ToastProvider } from './components/ui/Toast';
-import { useTheme } from './hooks/useTheme';
 import { useAuth } from './hooks/useAuth';
 import { startPersonnelSync } from './hooks/usePersonnel';
 import { getQueueItems } from './utils/db';
@@ -48,8 +47,6 @@ function AppContent({
   queueCount,
   refreshQueueCount,
 }: AppContentProps) {
-  const { theme, setTheme } = useTheme();
-
   return (
     <Routes>
       <Route
@@ -70,7 +67,7 @@ function AppContent({
               <Layout onLogout={logout} queueCount={queueCount}>
                 <RouteTransition>{routeLocation => (
                   <Routes location={routeLocation}>
-                    <Route index element={<Dashboard theme={theme} onSetTheme={setTheme} queueCount={queueCount} />} />
+                    <Route index element={<Dashboard queueCount={queueCount} />} />
                     <Route path="new" element={<NewSample onQueueUpdate={refreshQueueCount} />} />
                     <Route path="queue" element={<SubmissionQueue onQueueUpdate={refreshQueueCount} />} />
                     <Route path="history" element={<SampleHistory />} />
@@ -125,7 +122,6 @@ function AppContent({
 }
 
 export default function App() {
-  const { theme, setTheme } = useTheme();
   const { enabled: motionEnabled } = useWorkspaceMotion();
   const { authenticated, login, pinLogin, googleLogin, logout } = useAuth();
   const [queueCount, setQueueCount] = useState(0);

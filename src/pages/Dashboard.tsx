@@ -19,8 +19,6 @@ import { item, motionTiming, panelTransition, reveal, revealGroup, spring, stagg
 import type { HistoryEntry } from '../types';
 
 interface DashboardProps {
-  theme?: 'light' | 'dark' | 'system';
-  onSetTheme?: (theme: 'light' | 'dark' | 'system') => void;
   queueCount: number;
 }
 const samples = [
@@ -67,7 +65,7 @@ function SkeletonRow({ width }: { width: number }) {
     <span className="lab-status lab-skeleton" style={{ width: 84 }}>&nbsp;</span>
   </div>;
 }
-export default function Dashboard({ theme, onSetTheme, queueCount }: DashboardProps) {
+export default function Dashboard({ queueCount }: DashboardProps) {
   const [recent, setRecent] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -132,7 +130,7 @@ export default function Dashboard({ theme, onSetTheme, queueCount }: DashboardPr
   };
   return (
     <div className="ul-page-home lab-dashboard">
-      <Header theme={theme} onSetTheme={onSetTheme} title="Home" />
+      <Header title="Home" />
       <PatchNotesModal />
       <motion.div className="lab-page" variants={stagger} initial="hidden" animate="show">
         <motion.section variants={revealGroup} className="lab-hero" onPointerEnter={e => track(e, true)} onPointerMove={track} onPointerLeave={() => { driftX.set(0); driftY.set(0); }}>

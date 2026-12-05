@@ -9,7 +9,6 @@ import CustomSelect from '../components/ui/CustomSelect';
 import MultiSelect from '../components/ui/MultiSelect';
 import { fetchLiveSheetData } from '../utils/api';
 import Pagination from '../components/ui/Pagination';
-import { useTheme } from '../hooks/useTheme';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
 import { getUserName } from '../utils/auth';
@@ -113,7 +112,6 @@ function compareControlNumbers(aStr: string, bStr: string): number {
 }
 
 export default function Logbook() {
-  const { theme, setTheme } = useTheme();
   const isRoy = getUserName().toLowerCase() === 'roy';
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -486,7 +484,7 @@ export default function Logbook() {
 
   return (
     <div className="ul-page-logbook min-h-screen bg-transparent flex flex-col">
-      <Header theme={theme} onSetTheme={setTheme} title="Logbook" />
+      <Header title="Logbook" />
       
       <div className="lab-page-content flex-1 px-4 lg:px-8 py-6 max-w-[1600px] mx-auto w-full flex flex-col">
         <PageIntro title="The lab logbook" description="Organize records by sample type, analyst, and date with your existing column controls." kind="empty" />
