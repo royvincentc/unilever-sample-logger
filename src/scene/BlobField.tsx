@@ -9,8 +9,8 @@ const DPR_CAP=1.5;
 const RENDER_SCALE=.75;
 const PARALLAX_PX=12;
 const POSTER='/media/blob-poster.webp';
-/** hero: cells lean right, behind left-aligned copy. backdrop: an even, finer field around a centred card. */
-const LAYOUTS={hero:{field:[.38,1.12,.75],cell:1},backdrop:{field:[-.04,1.04,1],cell:.62}} as const;
+/** hero: cells lean right, behind left-aligned copy. backdrop: an even, finer field. stage: an even, close-up field filling the login's scene panel. */
+const LAYOUTS={hero:{field:[.38,1.12,.75],cell:1},backdrop:{field:[-.04,1.04,1],cell:.62},stage:{field:[-.06,1.06,1],cell:.95}} as const;
 type Layout=keyof typeof LAYOUTS;
 // DEV-only recording stage (main.tsx ?scene=record): the live scene is kept and exposed for scripts/record-blob-loop.mjs.
 const record=import.meta.env.DEV&&new URLSearchParams(location.search).get('scene')==='record';

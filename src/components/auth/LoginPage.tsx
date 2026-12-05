@@ -306,7 +306,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
     onExtra?: () => void;
     extraLabel?: string;
   }) => (
-    <div className="grid grid-cols-3 gap-3 max-w-[280px] mx-auto">
+    <div className="grid grid-cols-3 gap-3 max-w-[380px] mx-auto">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'extra', '0', 'del'].map((key) => (
         <motion.button
           key={key}
@@ -319,7 +319,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
           }}
           disabled={key === 'extra' && !onExtra}
           className={`
-            ul-btn h-14 text-base font-bold cursor-pointer select-none
+            ul-btn h-16 text-xl font-bold cursor-pointer select-none
             ${
               key === 'del'
                 ? 'ul-btn--ghost text-lg'
@@ -353,28 +353,31 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
 
   return (
     <div className="lab-login login-page">
-      <div className="login-scene">
-        <BlobField />
-      </div>
-      <motion.div
-        initial={{ opacity: 0, y: 20, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+      {/* Scene panel: the microscope loop, the brand and the headline */}
+      <section className="login-stage" aria-label="Sample Logger">
+        <div className="login-scene">
+          <BlobField layout="stage" />
+        </div>
+        <div className="login-stage-brand">
+          <span className="rail-orb" aria-hidden="true" />
+          <span className="login-stage-name">Sample Logger</span>
+          <span className="login-stage-kicker">QC Microbiology</span>
+        </div>
+        <div className="login-stage-copy">
+          <p className="login-stage-headline">Log the sample<span className="login-dot" aria-hidden="true">.</span></p>
+          <p className="login-stage-lede">Sample intake, incubation reads and lab reports, kept in one workspace.</p>
+        </div>
+      </section>
+      <motion.main
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-md"
+        className="login-panel"
       >
-        {/* Card */}
-        <div className="login-card p-6 lg:p-8">
-          {/* Brand */}
-          <div className="login-brand mb-6">
-            <span className="rail-orb" aria-hidden="true" />
-            <div>
-              <h1 className="login-wordmark">Sample Logger</h1>
-              <p className="text-sm text-[var(--text-secondary)] mt-1">Unilever QC Microbiology · Your lab starts here.</p>
-              <p className="text-[10px] text-[var(--text-muted)] mt-1.5 tracking-wide">
-                developed &amp; maintained by R. Codinera
-              </p>
-            </div>
-          </div>
+        <div className="login-panel-inner">
+          <p className="login-kicker">Unilever QC Microbiology</p>
+          <h1 className="login-title">Sign in<span className="login-dot" aria-hidden="true">.</span></h1>
+          <p className="login-lede">Continue to sample logging, incubations and reports.</p>
 
           {/* Mode toggle (only when not in Google flows) */}
           {(mode === 'password' || mode === 'pin') && (
@@ -547,7 +550,7 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
             {mode === 'pin' && (
               <motion.div key="pin" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-6">
                 <div className="text-center">
-                  <p className="text-sm text-[var(--text-secondary)] mb-4">Enter your 8-digit PIN</p>
+                  <p className="text-base text-[var(--text-secondary)] mb-4">Enter your 8-digit PIN</p>
                   <DotRow count={8} filled={pin.length} />
                 </div>
                 {error && (
@@ -588,8 +591,9 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
               </button>
             </div>
           )}
+          <p className="login-foot">Access managed by your administrator · developed &amp; maintained by R. Codinera</p>
         </div>
-      </motion.div>
+      </motion.main>
     </div>
   );
 }

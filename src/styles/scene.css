@@ -44,49 +44,87 @@
     .lab-hero-scene::before { background: linear-gradient(180deg, rgb(10 6 20 / .55), rgb(10 6 20 / .85)); }
   }
 
+  /* Login: the scene panel on the left (brand, headline), a large sign-in column on the right. */
   .login-page {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(440px, 1fr);
     min-height: 100dvh;
-    padding: 16px;
-    overflow-x: clip;
     background: var(--bg-app);
+    overflow-x: clip;
   }
-  .login-scene { position: absolute; inset: 0; z-index: 0; }
+  .login-stage {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    min-height: 100dvh;
+    padding: 40px 44px 52px;
+    border-right: 1px solid var(--line);
+  }
+  .login-scene { position: absolute; inset: 0; z-index: -1; }
   .login-scene > .blob-field { width: 100%; height: 100%; }
-  /* The scene dissolves into the base colour around the centred card, so cells drift toward it and fade
-     instead of being clipped by its edge. Phones keep the whole scene: the card spans the width there. */
-  @media (min-width: 640px) {
-    .login-scene > .blob-field {
-      -webkit-mask-image: radial-gradient(ellipse 470px 560px at 50% 50%, transparent 58%, #000 100%);
-      mask-image: radial-gradient(ellipse 470px 560px at 50% 50%, transparent 58%, #000 100%);
-    }
+  /* Darkens only the lower left, where the headline sits; the rest of the scene stays vivid. */
+  .login-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(20deg, rgb(10 6 20 / .9) 0%, rgb(10 6 20 / .55) 32%, transparent 62%);
   }
-  .login-card { box-shadow: 0 24px 60px -24px rgb(0 0 0 / .8); }
-
-  /* Card: solid surface with a hairline edge, so no cell ever ghosts through the form. */
-  .login-card {
-    background: var(--surface-1);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-panel);
+  .login-stage-brand { display: flex; align-items: center; gap: 14px; }
+  .login-stage-brand .rail-orb { flex-basis: 44px; width: 44px; height: 44px; }
+  .login-stage-name { font: 700 24px/1 var(--font-display); letter-spacing: -.03em; color: var(--text-1); }
+  .login-stage-kicker {
+    padding-left: 16px;
+    border-left: 1px solid var(--line-strong);
+    font: 600 13px/1 var(--font-sans);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--text-2);
   }
-  .login-brand { display: flex; align-items: center; gap: 12px; }
-  .login-brand .rail-orb { flex-basis: 40px; width: 40px; height: 40px; }
-  /* Icon inset: the field's base padding would otherwise cover the leading mail/lock icon. */
-  .login-card .login-input-leading { padding-left: 40px; }
-  .login-card .login-input-trailing { padding-right: 40px; }
-  .login-wordmark {
-    margin: 0;
-    font: 600 22px/1 var(--font-display);
-    letter-spacing: -.03em;
+  .login-stage-headline {
+    max-width: 9ch;
+    font: 700 clamp(64px, 6.4vw, 112px)/.92 var(--font-display);
+    letter-spacing: -.045em;
     color: var(--text-1);
+    text-wrap: balance;
   }
+  .login-dot { color: var(--brand-magenta); }
+  .login-stage-lede { max-width: 30rem; margin-top: 24px; font-size: 19px; line-height: 1.55; color: var(--text-2); }
 
-  /* Phone: the card sits low and the scene stays visible above it. */
-  @media (max-width: 639px) {
-    .login-page { align-items: flex-end; padding: 38vh 16px 16px; }
+  .login-panel { display: grid; place-items: center; padding: 56px 48px; }
+  .login-panel-inner { width: min(460px, 100%); }
+  .login-kicker { font: 600 13px/1 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--text-2); }
+  .login-title { margin: 22px 0 16px; font: 700 clamp(52px, 4.4vw, 68px)/1 var(--font-display); letter-spacing: -.04em; color: var(--text-1); }
+  .login-lede { margin-bottom: 40px; font-size: 19px; line-height: 1.55; color: var(--text-2); }
+  .login-foot { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; color: var(--text-3); }
+
+  /* Controls at sign-in scale */
+  .login-panel label { font-size: 15px; }
+  .login-panel .ul-field { min-height: 60px; font-size: 17px; border-radius: 14px; }
+  .login-panel .ul-btn { min-height: 52px; font-size: 16px; border-radius: 14px; }
+  .login-panel .ul-btn--primary,
+  .login-panel form .ul-btn,
+  .login-panel .ul-btn--secondary.w-full { min-height: 64px; font-size: 18px; }
+  .login-panel .ul-btn--primary { box-shadow: 0 14px 34px -12px rgb(139 61 255 / .75); }
+  .login-panel .login-input-leading { padding-left: 46px; }
+  .login-panel .login-input-trailing { padding-right: 52px; }
+  .login-panel .relative > svg:first-child { left: 16px; width: 18px; height: 18px; }
+
+  /* Below desktop: the scene becomes a band across the top and the form follows. */
+  @media (max-width: 1023px) {
+    .login-page { grid-template-columns: minmax(0, 1fr); }
+    .login-stage { position: relative; height: auto; min-height: 46vh; padding: 24px 24px 32px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .login-stage-headline { font-size: clamp(44px, 11vw, 72px); }
+    .login-stage-lede { font-size: 16px; margin-top: 14px; }
+    .login-stage-kicker { display: none; }
+    .login-panel { padding: 36px 24px 48px; place-items: start center; }
+    .login-title { font-size: 44px; margin: 14px 0 10px; }
+    .login-lede { font-size: 17px; margin-bottom: 28px; }
   }
 }
