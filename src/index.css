@@ -16,46 +16,46 @@
 /* ===== CUSTOM THEME TOKENS ===== */
 @theme {
   /* Bespoke Oceanic Primary (Rich, Electric Blue) */
-  --color-primary-50: #f0f5ff;
-  --color-primary-100: #e5edff;
-  --color-primary-200: #cddbff;
-  --color-primary-300: #a4bfff;
-  --color-primary-400: #7697ff;
-  --color-primary-500: #4a6fff; /* Electric Oceanic */
-  --color-primary-600: #2947f5;
-  --color-primary-700: #1b32d6;
-  --color-primary-800: #192cac;
-  --color-primary-900: #192987;
+  --color-primary-50: #f3eeff;
+  --color-primary-100: #e6dcff;
+  --color-primary-200: #cfbcff;
+  --color-primary-300: #b291ff;
+  --color-primary-400: #a37dff;
+  --color-primary-500: #9b6bff; /* Electric Oceanic */
+  --color-primary-600: #8452f5;
+  --color-primary-700: #6c3bd9;
+  --color-primary-800: #5530ad;
+  --color-primary-900: #3f2585;
 
   /* Custom Accents */
-  --color-accent-400: #06b6d4;
-  --color-accent-500: #00e0ff; /* Neon Cyan */
-  --color-accent-600: #0891b2;
+  --color-accent-400: #9cf6ff;
+  --color-accent-500: #6ef2ff; /* Neon Cyan */
+  --color-accent-600: #33d6ea;
 
-  --color-success-400: #34d399;
-  --color-success-500: #10b981;
-  --color-success-600: #059669;
+  --color-success-400: #8ee0c4;
+  --color-success-500: #6fd3b0;
+  --color-success-600: #4fb894;
 
-  --color-warning-400: #fbbf24;
-  --color-warning-500: #f59e0b;
-  --color-warning-600: #d97706;
+  --color-warning-400: #f6cb78;
+  --color-warning-500: #f2b84b;
+  --color-warning-600: #d99a2b;
 
-  --color-danger-400: #fb7185;
-  --color-danger-500: #f43f5e; /* Rose/Crimson */
-  --color-danger-600: #e11d48;
+  --color-danger-400: #ff8f82;
+  --color-danger-500: #ff6b5a; /* Rose/Crimson */
+  --color-danger-600: #e5503f;
 
   /* Midnight Tinted Surfaces (Slate mixed with deep blue) */
-  --color-surface-50: #f8f9fc;
-  --color-surface-100: #f1f4f9;
-  --color-surface-200: #e2e8f0;
-  --color-surface-300: #cbd5e1;
-  --color-surface-400: #94a3b8;
-  --color-surface-500: #64748b;
-  --color-surface-600: #475569;
-  --color-surface-700: #2d3748;
-  --color-surface-800: #151a2d; /* Deep Midnight */
-  --color-surface-900: #0b0f1e; /* Rich Dark */
-  --color-surface-950: #05070e; /* Void */
+  --color-surface-50: #eef0ff;
+  --color-surface-100: #dde1f5;
+  --color-surface-200: #b4b9dc;
+  --color-surface-300: #8c92bd;
+  --color-surface-400: #6b7199;
+  --color-surface-500: #4b5178;
+  --color-surface-600: #2c3363;
+  --color-surface-700: #212858;
+  --color-surface-800: #171d43; /* Deep Midnight */
+  --color-surface-900: #0f1430; /* Rich Dark */
+  --color-surface-950: #070a1c; /* Void */
 
   --font-sans: 'Geist Variable', 'Segoe UI', sans-serif;
   --radius-xl: 1rem;
@@ -63,225 +63,3 @@
   --radius-3xl: 1.5rem;
 }
 
-@layer legacy {
-/* ===== ROOT VARIABLES FOR LIGHT/DARK ===== */
-:root {
-  --bg-app: var(--color-surface-50);
-  --bg-card: #ffffff;
-  --bg-card-solid: #ffffff;
-  --bg-sidebar: #ffffff;
-  --bg-input: #ffffff;
-  --bg-hover: var(--color-surface-100);
-  --bg-selected: #ebf0ff;
-  --text-primary: var(--color-surface-900);
-  --text-secondary: var(--color-surface-600);
-  --text-muted: var(--color-surface-400);
-  --border-color: var(--color-surface-200);
-  --border-subtle: var(--color-surface-200);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
-  --glass-blur: none;
-  --glass-border: 1px solid var(--color-surface-200);
-}
-
-[data-theme="dark"] {
-  --bg-app: var(--color-surface-950);
-  --bg-card: var(--color-surface-900);
-  --bg-card-solid: var(--color-surface-900);
-  --bg-sidebar: var(--color-surface-950);
-  --bg-input: var(--color-surface-900);
-  --bg-hover: var(--color-surface-800);
-  --bg-selected: #141b3d;
-  --text-primary: var(--color-surface-50);
-  --text-secondary: var(--color-surface-300);
-  --text-muted: var(--color-surface-500);
-  --border-color: rgba(255, 255, 255, 0.1);
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
-  --glass-blur: none;
-  --glass-border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-/* ===== BASE STYLES ===== */
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-
-html {
-  scroll-behavior: smooth;
-  scrollbar-gutter: stable; /* pickers lock scroll with overflow:hidden; keep the gutter so content doesn't shift sideways */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  font-family: var(--font-sans);
-  background-color: var(--bg-app);
-  color: var(--text-primary);
-  min-height: 100dvh;
-  overflow-x: hidden;
-}
-
-/* Safe area for iPhone notch / Dynamic Island */
-@supports (padding: env(safe-area-inset-top)) {
-  body {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
-}
-
-/* ===== CUSTOM SCROLLBAR ===== */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-surface-300);
-  border-radius: 999px;
-}
-
-[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: var(--color-surface-600);
-}
-
-/* ===== GLASSMORPHISM UTILITY ===== */
-.glass {
-  background: var(--bg-card);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: var(--glass-border);
-  box-shadow: var(--shadow-md);
-}
-
-.glass-strong {
-  background: var(--bg-card);
-  border: var(--glass-border);
-  box-shadow: var(--shadow-lg);
-}
-
-/* ===== SCROLLBAR HIDE UTILITY ===== */
-.hide-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.hide-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* ===== ANIMATIONS ===== */
-/* Static placeholder: an infinite shimmer repaints every frame on low-end devices. */
-.skeleton {
-  background: var(--bg-hover);
-  border-radius: 8px;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
-}
-
-/* ===== PIN PAD STYLES ===== */
-.pin-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--border-color);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.pin-dot.filled {
-  background: var(--color-primary-500);
-  border-color: var(--color-primary-500);
-  transform: scale(1.1);
-}
-
-/* ===== GRADIENT BACKGROUNDS ===== */
-.gradient-mesh {
-  background:
-    radial-gradient(at 20% 20%, rgba(59, 130, 246, 0.12) 0%, transparent 50%),
-    radial-gradient(at 80% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.06) 0%, transparent 50%);
-}
-
-[data-theme="dark"] .gradient-mesh {
-  background:
-    radial-gradient(at 20% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
-    radial-gradient(at 80% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
-}
-
-/* ===== FORM STYLES ===== */
-input[type="date"],
-input[type="time"],
-input[type="text"],
-input[type="password"],
-input[type="email"],
-select,
-textarea {
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-size: 15px;
-  font-family: var(--font-sans);
-  transition: all 0.2s ease;
-  width: 100%;
-  outline: none;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--color-primary-500);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-}
-
-[data-theme="dark"] input:focus,
-[data-theme="dark"] select:focus,
-[data-theme="dark"] textarea:focus {
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-}
-
-/* ===== MOBILE OPTIMIZATIONS ===== */
-@media (max-width: 640px) {
-  html {
-    font-size: 15px;
-  }
-
-  button, input, select, textarea {
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 375px) {
-  html {
-    font-size: 14px;
-  }
-}
-
-/* Custom scrollbar for inner panels */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--color-surface-400);
-  border-radius: 999px;
-}
-}

@@ -1,4 +1,91 @@
 @layer foundation {
+  /* Carried from the retired legacy layer: still-effective root, scrollbar, utility and mobile rules.
+     Placed first so the foundation rules below keep precedence, as they did over legacy. */
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable; /* pickers lock scroll with overflow:hidden; keep the gutter so content doesn't shift sideways */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* Safe area for iPhone notch / Dynamic Island */
+  @supports (padding: env(safe-area-inset-top)) {
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .glass {
+    background: var(--bg-card);
+    border: var(--glass-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--line-strong);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .pin-dot.filled {
+    transform: scale(1.1);
+  }
+
+  @media (max-width: 640px) {
+    html {
+      font-size: 15px;
+    }
+
+    button, input, select, textarea {
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 375px) {
+    html {
+      font-size: 14px;
+    }
+  }
   html {
     color-scheme: dark;
   }

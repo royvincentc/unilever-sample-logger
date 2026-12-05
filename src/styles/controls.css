@@ -1,7 +1,7 @@
 @layer controls {
   /* Fields. Typed inputs, selects and textareas keep the legacy rule's properties (it sits in the
      legacy layer); .ul-field triggers only get the surface, so their own padding utilities still apply. */
-  :is(input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea) { padding: 12px 16px; font-size: 15px; }
+  :is(input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea) { padding: 12px 16px; font-size: 15px; width: 100%; transition: all 0.2s ease; }
   :is(.ul-field, input[type="date"], input[type="time"], input[type="text"], input[type="password"], input[type="email"], select, textarea) {
     min-height: 44px;
     background: var(--surface-2);
