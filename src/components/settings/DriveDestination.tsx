@@ -3,7 +3,6 @@ import WorkspaceGate from '../collaboration/WorkspaceGate';
 import { request,workspaceId,endpoint } from '../../utils/collaboration/client';
 import { download } from '../../utils/collaboration/export';
 import type { Workspace } from '../../types/collaboration';
-import '../../design/collaboration.css';
 function Settings({workspace}:{workspace:Workspace}) {
   const [folder,setFolder]=useState(''),[message,setMessage]=useState(''),[jobs,setJobs]=useState<any[]>([]),[busy,setBusy]=useState(false);
   const load=async()=>{try{const [settings,list]=await Promise.all([request(`/api/drive-settings?workspace=${workspace.id}`),request(`/api/drive-checkpoints?workspace=${workspace.id}`)]);setFolder(settings.destination?.folder_id||'');setJobs(list.checkpoints);}catch(e){setMessage((e as Error).message);}};
