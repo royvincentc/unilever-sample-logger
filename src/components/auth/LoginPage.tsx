@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Beaker, Mail, Lock, Eye, EyeOff, KeyRound, ShieldAlert, User, AlertTriangle } from 'lucide-react';
 import Button from '../ui/Button';
+import { StatusGlyph } from '../ui/StatusGlyph';
 import { signInWithGooglePopup, signInWithGoogleRedirect, saveGoogleUserProfile, getGoogleUserProfile } from '../../utils/auth';
 import { auth } from '../../utils/firebase';
 import { getRedirectResult } from 'firebase/auth';
@@ -575,10 +576,11 @@ export default function LoginPage({ onLogin, onPinLogin, onGoogleLogin }: LoginP
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={googleLoading}
+                aria-busy={googleLoading || undefined}
                 className="ul-btn ul-btn--secondary w-full gap-3"
               >
                 {googleLoading ? (
-                  <div className="w-5 h-5 rounded-full border-2 border-[var(--accent)] border-t-transparent animate-spin" />
+                  <StatusGlyph state="busy" className="w-5 h-5 text-[var(--accent)]" />
                 ) : (
                   <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
                     <path fill="#EA4335" d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.54 14.98 1 12 1 7.35 1 3.37 3.68 1.37 7.6l3.86 3C6.15 7.6 8.85 5.04 12 5.04z" />

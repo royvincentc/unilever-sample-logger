@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { StatusGlyph } from './StatusGlyph';
 import type { ReactNode, ButtonHTMLAttributes } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -45,7 +45,7 @@ export default function Button({
       {...(props as any)}
     >
       {loading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
+        <StatusGlyph state="busy" />
       ) : icon ? (
         <span className="flex-shrink-0">{icon}</span>
       ) : null}

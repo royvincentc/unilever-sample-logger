@@ -2,9 +2,10 @@ import ScienceGraphic from '../components/ui/ScienceGraphic';
 import PageIntro from '../components/ui/PageIntro';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Trash2, RefreshCw, AlertCircle, Clock, CheckCircle2, Loader2, Inbox } from 'lucide-react';
+import { RotateCcw, Trash2, RefreshCw, AlertCircle, Clock, Inbox } from 'lucide-react';
 import Header from '../components/Layout/Header';
 import Button from '../components/ui/Button';
+import { StatusGlyph } from '../components/ui/StatusGlyph';
 import { useToast } from '../components/ui/Toast';
 import { getQueueItems, removeFromQueue, updateQueueItem, addToHistory } from '../utils/db';
 import { sendToWebhook } from '../utils/api';
@@ -19,8 +20,8 @@ interface Props {
 // tone feeds data-tone (row and icon colour) and the ul-badge modifier; it is never the only cue, the label text stays.
 const cfg: Record<string, { icon: any; tone: string; label: string }> = {
   queued:  { icon: Clock, tone: 'warning', label: 'Queued' },
-  sending: { icon: Loader2, tone: 'accent', label: 'Sending' },
-  success: { icon: CheckCircle2, tone: 'success', label: 'Sent' },
+  sending: { icon: null, tone: 'accent', label: 'Sending' },
+  success: { icon: null, tone: 'success', label: 'Sent' },
   failed:  { icon: AlertCircle, tone: 'critical', label: 'Failed' },
 };
 
@@ -97,7 +98,7 @@ export default function SubmissionQueue({ onQueueUpdate }: Props) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="ul-queue-row__icon">
-                        <Icon className={`w-5 h-5 ${item.status === 'sending' ? 'animate-spin' : ''}`} />
+                        {item.status === 'sending' ? <StatusGlyph state="busy" className="w-5 h-5" /> : item.status === 'success' ? <StatusGlyph state="done" className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">

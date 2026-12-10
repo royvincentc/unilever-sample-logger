@@ -13,6 +13,7 @@ import { fetchHistoryFromSheet } from '../utils/api';
 import { getSettings } from '../utils/auth';
 import type { HistoryEntry } from '../types';
 import Pagination from '../components/ui/Pagination';
+import { StatusGlyph } from '../components/ui/StatusGlyph';
 
 export default function SampleHistory() {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
@@ -291,10 +292,11 @@ export default function SampleHistory() {
                         <button
                           onClick={(e) => handleDownloadReport(group[0], e)}
                           disabled={downloading === group[0].id}
+                          aria-busy={downloading === group[0].id || undefined}
                           className="ul-btn ul-btn--primary ul-page-history__report"
                         >
-                          <Download className="w-3.5 h-3.5" />
-                          {downloading === group[0].id ? '...' : 'Report'}
+                          {downloading === group[0].id ? <StatusGlyph state="download" className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+                          {downloading === group[0].id ? 'Preparing…' : 'Report'}
                         </button>
                       )}
                       <StatusBadge status={groupStatus} />

@@ -1,19 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useWorkspaceMotion } from '../motion';
 
-/** Scientific loops run only while visible, in view, and motion is permitted. */
+/** Scientific loops run only while visible, in view, and motion is permitted (system setting and the app's Interface motion toggle). */
 export function useMotionActivity(enabled = true) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const [visible, setVisible] = useState(false);
+  const { animate, visible } = useWorkspaceMotion();
   const [inView, setInView] = useState(false);
   useEffect(() => {
-    const update = () => setVisible(document.visibilityState === 'visible');
-    update();
-    document.addEventListener('visibilitychange', update);
     const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
     if (ref.current) observer.observe(ref.current);
-    return () => { observer.disconnect(); document.removeEventListener('visibilitychange', update); };
+    return () => observer.disconnect();
   }, []);
-  return { ref, active: enabled && !reduced && visible && inView };
+  return { ref, active: enabled && animate && visible && inView };
 }

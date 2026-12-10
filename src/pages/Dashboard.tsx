@@ -156,7 +156,7 @@ export default function Dashboard({ queueCount }: DashboardProps) {
                 <time dateTime={entry.submittedAt}>{new Date(entry.submittedAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}<small>{new Date(entry.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></time>
                 <ActivityStatus status={entry.status} />
               </motion.div>)}</AnimatePresence>
-            </div> : <div className="lab-empty"><ScienceGraphic kind="empty" /><h3>A fresh start</h3><p>Your logged samples will appear here.</p><Link to="/new" className="lab-button primary"><Plus size={16} />Log your first sample</Link></div>}
+            </div> : <div className="lab-empty"><ScienceGraphic kind="empty" animated /><h3>A fresh start</h3><p>Your logged samples will appear here.</p><Link to="/new" className="lab-button primary"><Plus size={16} />Log your first sample</Link></div>}
           </motion.section>
           <motion.aside variants={revealGroup} className="lab-panel lab-sample-panel">
             <div className="lab-section-heading"><h2>Log a sample</h2></div>

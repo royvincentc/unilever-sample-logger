@@ -6,7 +6,8 @@
     height: 100%;
     overflow: hidden;
     isolation: isolate;
-    background: var(--bg-app);
+    /* The poster shows while the shader compiles or the video buffers. */
+    background: var(--bg-app) url("/media/blob-poster.webp") center / cover;
     pointer-events: none;
   }
   .blob-field > canvas,
@@ -19,8 +20,8 @@
     height: 100%;
     object-fit: cover;
   }
-  /* Recorded media is smooth (codecs smear stipple), so a binary noise in overlay blend dithers it back. */
-  .blob-field:is([data-mode="video"], [data-mode="poster"])::after {
+  /* The still poster is smooth (codecs smear stipple), so a binary noise in overlay blend dithers it back; never over a playing video. */
+  .blob-field[data-mode="poster"]::after {
     content: "";
     position: absolute;
     inset: 0;

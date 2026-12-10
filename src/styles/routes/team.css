@@ -348,7 +348,7 @@
   .note-trash > div { border-top: 1px solid var(--line); padding-top: 8px; }
   .column-manager span,
   .note-trash span { font-size: 14px; color: var(--text-1); }
-  .collab-modal-backdrop { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .collab-modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .collab-dialog {
     display: grid;
     gap: 12px;

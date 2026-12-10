@@ -42,8 +42,19 @@
   .motion-switch[aria-checked="true"]::after { transform: translateX(16px); }
   .motion-switch:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 
+  /* Status glyphs (busy / download / done). No width or colour here: this layer outranks utilities, so className sizes them. */
+  .status-glyph { flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .status-glyph .sg-track { opacity: .25; }
+  .status-glyph .sg-check { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  /* Busy always spins while shown (work is happening); the global reduced-motion rule freezes it. */
+  .status-glyph .sg-arc { transform-box: view-box; transform-origin: 12px 12px; animation: mg-spin .8s linear infinite; }
+  .status-glyph.is-live .sg-arrow { animation: sg-drop 1.2s ease-in-out infinite; }
+  .status-glyph.is-live .sg-check { animation: mg-write .4s ease-out both; }
+  @keyframes sg-drop { 0% { opacity: 1; transform: translateY(0); } 70% { opacity: 0; transform: translateY(2.5px); } 100% { opacity: 0; transform: translateY(0); } }
+
   @media (prefers-reduced-motion: reduce) {
     .motion-glyph.is-live * { animation: none !important; }
+    .status-glyph.is-live * { animation: none !important; }
     .motion-switch, .motion-switch::after { transition: none; }
   }
 }

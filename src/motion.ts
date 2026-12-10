@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 
-/** Reduce general interface effects on constrained devices; workflow motion has its own toggle. */
+/** Few cores, little memory or Data Saver: the BlobField scene starts one quality level down (still animated); workflow motion has its own toggle. */
 export function isConstrainedDevice(){
   if(typeof navigator==='undefined')return false;
   const device=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean}};
