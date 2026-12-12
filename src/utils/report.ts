@@ -61,6 +61,15 @@ export function findMicNumbers(micRows: unknown[][], analyst: string): string {
   }).filter(Boolean).join(' / ');
 }
 
+/**
+ * "{controlNo} - {BatchNo} : {Sample} {unit} - {analyst}".
+ * Windows forbids ":" in file names, so it uses the look-alike "꞉" (U+A789); other forbidden characters become "-".
+ */
+export function reportFileName(control: unknown, batch: unknown, sample: unknown, unit: unknown, analyst: unknown): string {
+  const clean = (v: unknown) => String(v ?? '').replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim();
+  return `${clean(control)} - ${clean(batch)} ꞉ ${clean(sample)} ${clean(unit)} - ${clean(analyst)}`.replace(/\s+/g, ' ').trim();
+}
+
 export interface ReportPrompt {
   pageNumber?: string;
   requestedBy?: string;
@@ -275,10 +284,7 @@ export async function generateDocxReport(data: any, analyzedBy: string, tab: str
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
 
-    // Save the file
-    const safeName = String(templateData.SampleName).replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    const controlNum = String(data['CONTROL #'] || data['CONTROL'] || '000').replace(/[^a-z0-9-]/gi, '_');
-    saveAs(out, `${safeName}_${controlNum}.docx`);
+    saveAs(out, `${reportFileName(templateData['controlNO.'] || '000', templateData.BatchNo, templateData.SampleName, data['UNIT'] || (tab === 'RawMats' ? raw[5] : ''), analystRaw)}.docx`);
     
     return true;
   } catch (error) {

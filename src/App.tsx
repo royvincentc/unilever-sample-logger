@@ -18,6 +18,7 @@ import SubmissionQueue from './pages/SubmissionQueue';
 import SampleHistory from './pages/SampleHistory';
 import Incubation from './pages/Incubation';
 import Results from './pages/Results';
+import BulkReports from './pages/BulkReports';
 import Settings from './pages/Settings';
 import LiveSheetView from './pages/LiveSheetView';
 import Logbook from './pages/Logbook';
@@ -75,6 +76,7 @@ function AppContent({
                     <Route path="logbook" element={<Logbook />} />
                     <Route path="incubation" element={<Incubation />} />
                     <Route path="results" element={<Results />} />
+                    <Route path="results/bulk" element={<BulkReports />} />
                     <Route path="settings" element={<Settings onLogout={logout} />} />
                     <Route path="calendar" element={<Calendar />} />
                     <Route path="kanban/:id?" element={<Kanban />} />

@@ -49,15 +49,15 @@ test('MIC lookup handles headed and plain MIC sheets, dual analysts and accents'
 });
 
 test('Results download fills control number, MIC, page number, requester and both analysts', async () => {
-  let output;
+  let output, fileName;
   const { generateDocxReport } = load('src/utils/report.ts', {
-    pizzip: PizZip, docxtemplater: Docxtemplater, 'file-saver': { saveAs: blob => { output = blob; } },
+    pizzip: PizZip, docxtemplater: Docxtemplater, 'file-saver': { saveAs: (blob, name) => { output = blob; fileName = name; } },
   }, {
     fetch: async () => ({
       blob: async () => ({ arrayBuffer: async () => fs.readFileSync(path.join(__dirname, '../public/template.docx')) }),
     }),
   });
-  await generateDocxReport({ TYPE: 'ROH', SAMPLE: 'Glycerin', 'CONTROL #': '26-1358', 'PERFORMED BY': 'JUEN/CODINERA', RFAF: 'Sheet Name' }, '', 'RawMats', {
+  await generateDocxReport({ TYPE: 'ROH', SAMPLE: 'Glycerin', 'CONTROL #': '26-1358', 'BATCH #': 'B12', UNIT: '64mL', 'PERFORMED BY': 'JUEN/CODINERA', RFAF: 'Sheet Name' }, '', 'RawMats', {
     pageNumber: '42', requestedBy: 'Juan Dela Cruz', micRows: [['NAME', 'MIC'], ['JUEN', 'MIC-001'], ['CODINERA', 'MIC-002']],
   });
   const zip = new PizZip(await output.arrayBuffer());
@@ -66,6 +66,7 @@ test('Results download fills control number, MIC, page number, requester and bot
     assert.ok(text.includes(expected), `Missing ${expected}`);
   }
   assert.ok(!text.includes('Sheet Name'), 'Typed requester should replace the RFAF column value');
+  assert.equal(fileName, '26-1358 - B12 \uA789 Glycerin 64mL - JUEN-CODINERA.docx');
 });
 
 async function browserReport(data) {

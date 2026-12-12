@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FileSpreadsheet, RefreshCw, AlertCircle, Search, Edit2, X, Save, FileText,
-  ArrowUpDown, ArrowUp, ArrowDown, Eye, GripVertical
+  ArrowUpDown, ArrowUp, ArrowDown, Eye, GripVertical, Files
 } from 'lucide-react';
 import Header from '../components/Layout/Header';
 import { fetchLiveSheetData, fetchSheetSchema, fetchMicRows } from '../utils/api';
@@ -18,8 +18,9 @@ import { useToast } from '../components/ui/Toast';
 import type { SampleType } from '../types';
 import Button from '../components/ui/Button';
 import { generateDocxReport } from '../utils/report';
+import { getRowControl, compareControlNumbers } from '../utils/controlNumbers';
 
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useDebounce } from '../hooks/useDebounce';
 
 type TabOption = 'ENVI' | 'WATER' | 'RawMats' | 'AIR';
@@ -30,73 +31,6 @@ const TABS: { id: TabOption; label: string }[] = [
   { id: 'RawMats', label: 'RM,FG,SFG 2026' },
   { id: 'AIR', label: 'AIR 2026' },
 ];
-
-/**
- * Extracts the Control Number value from a row object across known variations.
- */
-function getRowControl(row: any, headersList?: string[]): string {
-  if (!row) return '';
-  const knownKeys = ['CONTROL #', 'CONTROL NUMBER', 'CONTROL', 'CONTROLNUMBER', 'SAMPLE ID', 'CUC', 'control_number'];
-  for (const k of knownKeys) {
-    if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
-      return String(row[k]).trim();
-    }
-  }
-  if (headersList) {
-    for (const h of headersList) {
-      const up = h.toUpperCase().trim();
-      if (up.includes('CONTROL') || up === 'SAMPLE ID' || up === 'CUC') {
-        if (row[h] !== undefined && row[h] !== null && String(row[h]).trim() !== '') {
-          return String(row[h]).trim();
-        }
-      }
-    }
-  }
-  for (const key of Object.keys(row)) {
-    const up = key.toUpperCase().trim();
-    if (up.includes('CONTROL') || up === 'SAMPLE ID' || up === 'CUC') {
-      if (row[key] !== undefined && row[key] !== null && String(row[key]).trim() !== '') {
-        return String(row[key]).trim();
-      }
-    }
-  }
-  return '';
-}
-
-/**
- * Natural comparison of control numbers (e.g. E26-1222 < E26-1235, 26-9 < 26-10, RM-26-01 < RM-26-02).
- */
-function compareControlNumbers(aStr: string, bStr: string): number {
-  if (!aStr && !bStr) return 0;
-  if (!aStr) return 1;
-  if (!bStr) return -1;
-
-  const regex = /^([a-zA-Z\s_-]*?)(\d{2,4})?[-_/\s]?(\d+)$/;
-  const matchA = aStr.trim().match(regex);
-  const matchB = bStr.trim().match(regex);
-
-  if (matchA && matchB) {
-    const prefixA = (matchA[1] || '').toUpperCase().trim();
-    const prefixB = (matchB[1] || '').toUpperCase().trim();
-    if (prefixA !== prefixB) {
-      return prefixA.localeCompare(prefixB);
-    }
-
-    const yearA = matchA[2] ? parseInt(matchA[2], 10) : 0;
-    const yearB = matchB[2] ? parseInt(matchB[2], 10) : 0;
-    if (yearA !== yearB) {
-      return yearA - yearB;
-    }
-
-    const seqA = parseInt(matchA[3], 10);
-    const seqB = parseInt(matchB[3], 10);
-    if (seqA !== seqB) {
-      return seqA - seqB;
-    }
-  }
-
-  return aStr.localeCompare(bStr, undefined, { numeric: true, sensitivity: 'base' });
-}
 
 export default function Results() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -557,14 +491,23 @@ export default function Results() {
             </div>
           </div>
           
-          <button 
-            onClick={() => loadData(selectedTab)}
-            disabled={loading || !isOnline}
-            className="ul-btn ul-btn--secondary gap-2 text-sm font-bold w-full md:w-auto"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            {loading ? 'Syncing...' : 'Sync Sheet'}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+            <Link
+              to={`/results/bulk?tab=${selectedTab}`}
+              className="ul-btn ul-btn--primary gap-2 text-sm font-bold w-full md:w-auto"
+            >
+              <Files className="w-4 h-4" />
+              Multiple Report Generation
+            </Link>
+            <button
+              onClick={() => loadData(selectedTab)}
+              disabled={loading || !isOnline}
+              className="ul-btn ul-btn--secondary gap-2 text-sm font-bold w-full md:w-auto"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              {loading ? 'Syncing...' : 'Sync Sheet'}
+            </button>
+          </div>
         </div>
 
         {/* Error State */}
