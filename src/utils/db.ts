@@ -179,6 +179,7 @@ export async function getHighestLocalControlNumber(sampleType: string, dateStr: 
   if (sampleType === 'ENVI') prefix = `E${yearSuffix}-`;
   else if (sampleType === 'WATER') prefix = `W${yearSuffix}-`;
   else if (sampleType === 'RawMats') prefix = `${yearSuffix}-`;
+  else if (sampleType === 'AIR') prefix = `A${yearSuffix}-`;
 
   const cleanCn = (cn: string | undefined) => {
     if (!cn) return '';
@@ -325,7 +326,7 @@ export async function getHighestControlNumberForSubmission(
   isOnline: boolean
 ): Promise<string | null> {
   if (isOnline) {
-    if (sampleType === 'ENVI') {
+    if (sampleType === 'ENVI' || sampleType === 'AIR') {
       const sheetTab = getSheetTabName(sampleType, undefined, new Date(dateStr));
       const controls = await fetchSheetControlNumbers(sheetTab);
       return findHighestControlNumber(sampleType, controls, dateStr);

@@ -36,8 +36,8 @@ export function generateNextControlNumber(
   dateStr: string
 ): string {
   const year = getYearShort(dateStr);
-  // From 2027 the swab and water sheets number with four digits (E27-0001).
-  const width = (sampleType === 'ENVI' || sampleType === 'WATER') && Number(year) >= 27 ? 4 : 3;
+  // The air sheet numbers with four digits; swab and water do from 2027 (E27-0001).
+  const width = sampleType === 'AIR' || ((sampleType === 'ENVI' || sampleType === 'WATER') && Number(year) >= 27) ? 4 : 3;
   const first = '1'.padStart(width, '0');
   
   if (!previousControlNumber) {

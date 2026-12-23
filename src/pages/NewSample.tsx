@@ -332,21 +332,22 @@ export default function NewSample({ onQueueUpdate }: NewSampleProps) {
     const total = data.samplingPoints.length;
     if (total === 0) return;
 
-    let sharedControlNumber: string;
+    let highestControl: string | null;
+    try {
+      highestControl = await getHighestControlNumberForSubmission('AIR', data.dateSampled, isOnline);
+    } catch (error) {
+      showToast('error', 'Control number lookup failed', error instanceof Error ? error.message : 'Please retry.');
+      return;
+    }
+    const sharedControlNumber = generateNextControlNumber('AIR', highestControl, data.dateSampled);
 
     if (isOnline) {
-      const { incompleteControlNumber, highestControlNumber } = await analyseSheetForSubmission('AIR', getSheetTabName('AIR', undefined, new Date(data.dateSampled)));
-      sharedControlNumber = incompleteControlNumber || generateNextControlNumber('AIR', highestControlNumber, data.dateSampled);
-      
       const items = data.samplingPoints.map(point => ({
         formData: { ...data, samplingPoint: point },
         sampleName: `${data.method} - ${point}`
       }));
       await submitBulkSamples('AIR', items, sharedControlNumber);
     } else {
-      const highestControl = await getHighestControlNumberForSubmission('AIR', data.dateSampled, isOnline);
-      sharedControlNumber = generateNextControlNumber('AIR', highestControl, data.dateSampled);
-
       for (let i = 0; i < total; i++) {
         const point = data.samplingPoints[i];
         const name = `${data.method} - ${point}`;

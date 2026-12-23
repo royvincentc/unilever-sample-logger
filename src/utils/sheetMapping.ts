@@ -18,7 +18,7 @@ export function getSheetTabName(sampleType: SampleType, subType?: string, overri
   
   if (sampleType === 'ENVI') return `SWAB ${yearStr}`;
   if (sampleType === 'WATER') return `WATER ${yearStr}`;
-  if (sampleType === 'AIR') return `AIR ${yearStr}`;
+  if (sampleType === 'AIR') return `AIR/PERSONNEL ${yearStr}`;
   
   if (sampleType === 'RawMats') {
     return `RM,FG,SFG ${yearStr}`;

@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getSheetsClient } from './_sheets.js';
 import { workbookFor } from '../src/utils/workbooks.js';
+import { findHeaderRow, isAirTab, uniqueHeaders } from '../src/utils/sheetPayload.js';
 
 /**
  * Vercel Serverless Function to fetch live data from a Google Sheet tab.
@@ -56,11 +57,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     // Find the header row dynamically
-    let headerRowIndex = rows.findIndex((r: any[]) => r.some(c => typeof c === 'string' && (c.toUpperCase().includes('CONTROL #') || c.toUpperCase().includes('SAMPLE'))));
-    if (headerRowIndex === -1) headerRowIndex = 0;
+    const headerRowIndex = findHeaderRow(rows);
 
     // Convert array of arrays to array of objects (using the header row as keys)
-    const headers = rows[headerRowIndex];
+    const headers = isAirTab(tab) ? uniqueHeaders(rows[headerRowIndex]) : rows[headerRowIndex];
 
     if (schemaOnly === 'true') {
       return res.status(200).json({ headers });
@@ -82,7 +82,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // Until any sample is logged, that number is still free.
       const unusedSeed = controlNumbers.length === 1 && /-0*1$/.test(controlNumbers[0]) &&
         !rows.slice(headerRowIndex + 1).some(row => headers.some((h: any, i: number) =>
-          /^(SAMPLE|SAMPLE NAME|SAMPLE DESCRIPTION|WATER SOURCE|SAMPLING POINT|POINT)$/i.test(String(h).trim()) &&
+          /^(SAMPLE|SAMPLE NAME|SAMPLE DESCRIPTION|WATER SOURCE|SAMPLING POINT|SAMPLE POINT|POINT)$/i.test(String(h).trim()) &&
           String(row[i] ?? '').trim() !== ''));
       return res.status(200).json({ controlNumbers: unusedSeed ? [] : controlNumbers });
     }
@@ -129,6 +129,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         obj['SAMPLE DESCRIPTION'] ||
         obj['WATER SOURCE'] || 
         obj['SAMPLING POINT'] || 
+        obj['Sample Point'] || 
         obj['POINT'];
       return rawSampleName && String(rawSampleName).trim() !== '';
     });

@@ -29,7 +29,7 @@ const SOURCES = [
 export default function LiveSheetView() {
   const [source, setSource] = useState(SOURCES[0].name);
   const [year, setYear] = useState(() => getSheetYears()[0]);
-  const activeTab = `${source} ${year}`;
+  const activeTab = `${source === 'AIR' ? 'AIR/PERSONNEL' : source} ${year}`;
   // Column layout is shared across years, so it stays under the original 2026 keys.
   const layoutKey = `${source} 2026`;
   const [data, setData] = useState<any[]>([]);
