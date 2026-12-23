@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getSheetsClient } from './_sheets.js';
 import { supabase } from './_supabase.js';
-import { mapSampleColumns, renamedRawReceiverColumn, resolveColumn, SAMPLE_IDENTITY_HEADERS, sheetColumnLetter, updateRawReceiverOverrides, validateSheetOverrides } from '../src/utils/sheetPayload.js';
+import { airSampleName, airSheetFields, findHeaderRow, isAirTab, uniqueHeaders, mapSampleColumns, renamedRawReceiverColumn, resolveColumn, SAMPLE_IDENTITY_HEADERS, sheetColumnLetter, updateRawReceiverOverrides, validateSheetOverrides } from '../src/utils/sheetPayload.js';
 import { workbookFor } from '../src/utils/workbooks.js';
 
 /**
@@ -63,10 +63,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(404).json({ error: `Sheet tab '${sheetTab}' is empty.` });
     }
 
-    let headerRowIndex = rows.findIndex((r: any[]) => r.some(c => typeof c === 'string' && (c.toUpperCase().includes('CONTROL #') || c.toUpperCase().includes('SAMPLE'))));
-    if (headerRowIndex === -1) headerRowIndex = 0;
-
-    const headers = rows[headerRowIndex].map(header => String(header ?? ''));
+    const headerRowIndex = findHeaderRow(rows);
+    const isAir = isAirTab(String(sheetTab));
+    const rawHeaders = rows[headerRowIndex].map(header => String(header ?? ''));
+    const headers = isAir ? uniqueHeaders(rawHeaders) : rawHeaders;
     if (!headers || headers.length === 0) {
       return res.status(404).json({ error: `Sheet tab '${sheetTab}' has no headers.` });
     }
@@ -92,7 +92,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       const { spreadsheetId, sheetTab, sampleType, isUpdate, sampleLogger, sheetOverrides, selectedSamples,
         categories, samplingPoints, ...fields } = item;
-      return mapSampleColumns(fields, headers, overrides);
+      return mapSampleColumns(isAir ? airSheetFields(fields) : fields, headers, overrides);
     });
     const rowDataArray = mappedItems.map(item => {
       return headers.map(header => header && Object.hasOwn(item, header) &&
@@ -119,7 +119,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       SAMPLE_IDENTITY_HEADERS.includes(header.trim().toUpperCase()) && (!isSampleLogger || !!rowData[index]));
     const controlHeader = resolveColumn('controlNumber', headers);
     const controlColIndex = controlHeader ? headers.indexOf(controlHeader) : -1;
-    const readSample = (row: (string | null)[]) => String(row[sampleNameColIndex === -1 ? 1 : sampleNameColIndex] ?? '').trim();
+    const readSample = (row: (string | null)[]) => isAir ? airSampleName(headers, row)
+      : String(row[sampleNameColIndex === -1 ? 1 : sampleNameColIndex] ?? '').trim();
     const targetCleanSample = readSample(rowData).toLowerCase();
     if (isSampleLogger && (sampleNameColIndex === -1 || controlColIndex === -1 ||
         rowDataArray.some(row => !readSample(row) || !row[controlColIndex]))) {
@@ -351,6 +352,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
            
            // Single update case for supabase
            const sampleNameStr = String(
+             (isAir && airSampleName(headers, finalRowData)) ||
              fullPayloadData['SAMPLE NAME'] || 
              fullPayloadData['SAMPLE'] || 
              fullPayloadData['SAMPLE DESCRIPTION'] ||

@@ -45,7 +45,7 @@ function getRowSampleName(row: any): string {
   if (!row) return '';
   for (const key of Object.keys(row)) {
     const k = key.toUpperCase().trim();
-    if (k === 'SAMPLE' || k === 'SAMPLE NAME' || k === 'SAMPLING POINT' || k === 'POINT' || k === 'SAMPLE DESCRIPTION') {
+    if (k === 'SAMPLE' || k === 'SAMPLE NAME' || k === 'SAMPLING POINT' || k === 'SAMPLE POINT' || k === 'POINT' || k === 'SAMPLE DESCRIPTION') {
       const val = String(row[key] || '').trim();
       if (val) return val;
     }
@@ -55,7 +55,7 @@ function getRowSampleName(row: any): string {
 
 function getRowType(row: any): string {
   if (!row) return '';
-  return String(row['TYPE'] || row['SAMPLE TYPE'] || row['CATEGORY'] || row['__sheetName']?.split(' ')[0] || '').trim();
+  return String(row['TYPE'] || row['SAMPLE TYPE'] || row['CATEGORY'] || row['__sheetName']?.split(/[ /]/)[0] || '').trim();
 }
 
 function getRowCategory(row: any): string {
@@ -214,7 +214,7 @@ export default function Logbook() {
     setLoading(true);
     setError(null);
     try {
-      const sheets = getSheetYears().flatMap(year => ['SWAB', 'WATER', 'RM,FG,SFG', 'AIR'].map(name => `${name} ${year}`));
+      const sheets = getSheetYears().flatMap(year => ['SWAB', 'WATER', 'RM,FG,SFG', 'AIR/PERSONNEL'].map(name => `${name} ${year}`));
       const allData = await Promise.all(
         sheets.map(tab => fetchLiveSheetData(tab, forceRefresh).then(rows => rows.map(r => ({ ...r, __sheetName: tab }))))
       );
@@ -752,7 +752,7 @@ export default function Logbook() {
                                       {(() => {
                                         let displayVal = val;
                                         const cleanH = h.trim().toUpperCase();
-                                        const isSampleCol = cleanH === 'SAMPLE' || cleanH === 'SAMPLE NAME' || cleanH === 'SAMPLING POINT' || cleanH === 'POINT' || cleanH === 'SAMPLE DESCRIPTION';
+                                        const isSampleCol = cleanH === 'SAMPLE' || cleanH === 'SAMPLE NAME' || cleanH === 'SAMPLING POINT' || cleanH === 'SAMPLE POINT' || cleanH === 'POINT' || cleanH === 'SAMPLE DESCRIPTION';
                                         
                                         if (group.isEnviGroup && isPrimaryRow && isSampleCol) {
                                           displayVal = group.enviGroupName || displayVal;

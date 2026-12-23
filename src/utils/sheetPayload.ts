@@ -28,10 +28,48 @@ export const SHEET_PAYLOAD_FIELDS = {
     'type', 'sample', 'source', 'receivedBy', ...analysisFields, 'controlNumber',
     'dateReleased', 'releasedBy', 'endorsedTo', 'repeatedResults'],
   AIR: ['method', 'dateSampled', 'timeSampled', 'performedBy', 'status', 'remarks',
-    'samplingPoint', 'controlNumber', 'sample'],
+    'area', 'samplingPoint', 'controlNumber'],
 } satisfies Record<SampleType, string[]>;
 
-export const SAMPLE_IDENTITY_HEADERS = ['SAMPLE', 'SAMPLE NAME', 'SAMPLE DESCRIPTION', 'WATER SOURCE', 'SAMPLING POINT', 'POINT'];
+export const SAMPLE_IDENTITY_HEADERS = ['SAMPLE', 'SAMPLE NAME', 'SAMPLE DESCRIPTION', 'WATER SOURCE', 'SAMPLING POINT', 'SAMPLE POINT', 'POINT'];
+
+export const isAirTab = (tab: string) => /^AIR\/PERSONNEL 20\d{2}$/i.test(tab);
+
+/** The air tab has group headings above the headers, and one of them reads "Sample". */
+export function findHeaderRow(rows: unknown[][]): number {
+  const find = (...words: string[]) => rows.findIndex(row => row.some(cell =>
+    typeof cell === 'string' && words.some(word => cell.toUpperCase().includes(word))));
+  const exact = find('CONTROL #');
+  return Math.max(0, exact === -1 ? find('SAMPLE') : exact);
+}
+
+/** The air tab repeats its result headers: actual first, then calculated. */
+export function uniqueHeaders(headers: string[]): string[] {
+  return headers.map((header, index) => header && headers.indexOf(header) < index ? `${header} (Calculated)` : header);
+}
+
+const AIR_METHODS: Record<string, string> = { ACTIVE: 'ACTIVE AIR SAMPLE', PASSIVE: 'PASSIVE AIR SAMPLE' };
+
+/** Splits a form point such as "Filling Area: Akash 1" into the sheet's Area and Sample Point. */
+export function airSheetFields(fields: Record<string, unknown>): Record<string, unknown> {
+  const { samplingPoint, sample, method, ...rest } = fields;
+  const text = String(samplingPoint ?? '');
+  const split = text.indexOf(': ');
+  return {
+    ...rest,
+    method: AIR_METHODS[String(method)] ?? method,
+    area: split < 0 ? '' : text.slice(0, split),
+    samplingPoint: split < 0 ? text : text.slice(split + 2),
+  };
+}
+
+/** A point name repeats across areas, so an air row is identified by method, area and point. */
+export function airSampleName(headers: string[], row: unknown[]): string {
+  const cell = (name: string) => String(row[headers.findIndex(h => String(h).trim().toUpperCase() === name)] ?? '').trim();
+  const point = cell('SAMPLE POINT');
+  const area = cell('AREA');
+  return point && [cell('METHOD'), area ? `${area}: ${point}` : point].filter(Boolean).join(' - ');
+}
 
 export function isIdentityColumn(header: string): boolean {
   const name = header.trim().toUpperCase();
@@ -118,7 +156,7 @@ const FIELD_KEYWORDS: Record<string, string[]> = {
 
   // AIR specific
   'method':                ['method'],
-  'samplingPoint':         ['sampling point', 'point', 'location'],
+  'samplingPoint':         ['sample point', 'sampling point', 'point', 'location'],
   'performedBy':           ['performed by', 'sampled by', 'collected by'],
 };
 

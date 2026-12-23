@@ -3,6 +3,7 @@ import { getAuthClient } from './_sheets.js';
 import { google } from 'googleapis';
 import { supabase } from './_supabase.js';
 import { readPersonnel } from './_personnel.js';
+import { airSampleName, findHeaderRow, isAirTab, uniqueHeaders } from '../src/utils/sheetPayload.js';
 import { isOfficialWorkbook, OFFICIAL_WORKBOOKS, workbookFor } from '../src/utils/workbooks.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -47,11 +48,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
          if (rows.length < 2) continue; // no data or only headers
        
          // Find header row (some sheets have headers on row 1 or 2)
-         let headerRowIndex = rows.findIndex((r: any[]) => r.some(c => typeof c === 'string' && (c.toUpperCase().includes('CONTROL #') || c.toUpperCase().includes('SAMPLE'))));
-         if (headerRowIndex === -1) headerRowIndex = 0;
-
-         const headers = rows[headerRowIndex] as string[];
-       
+         const headerRowIndex = findHeaderRow(rows);
+         const isAir = isAirTab(tab);
+         const headers = isAir ? uniqueHeaders(rows[headerRowIndex] as string[]) : rows[headerRowIndex] as string[];
+         // Air sheets write the control number only on the first row of a session.
+         let lastAirControl = '';
+         const airKeys = new Set<string>();
+         
          for (let i = headerRowIndex + 1; i < rows.length; i++) {
             const rowData = rows[i];
             const payloadData: Record<string, any> = {};
@@ -67,11 +70,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
           
             let controlNumber = payloadData['CONTROL #'] || payloadData['CONTROL'] || payloadData['CUC'];
+            if (isAir) {
+              if (String(controlNumber ?? '').trim()) lastAirControl = String(controlNumber).trim();
+              controlNumber = payloadData['CONTROL #'] = lastAirControl;
+            }
             if (!controlNumber || String(controlNumber).trim() === '') continue;
           
             controlNumber = String(controlNumber).replace(/^RM-?/i, '').trim();
 
-            const rawSampleName = payloadData['SAMPLE NAME'] || 
+            const rawSampleName = isAir ? airSampleName(headers, rowData) : payloadData['SAMPLE NAME'] || 
               payloadData['SAMPLE'] || 
               payloadData['WATER SOURCE'] || 
               payloadData['SAMPLING POINT'] || 
@@ -79,7 +86,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
             if (!rawSampleName || String(rawSampleName).trim() === '') continue;
 
-            const sampleNameStr = String(rawSampleName).trim();
+            let sampleNameStr = String(rawSampleName).trim();
+            // A repeated key would make the whole upsert batch fail.
+            if (isAir) {
+              if (airKeys.has(`${controlNumber}|${sampleNameStr}`)) sampleNameStr += ` (row ${i + 1})`;
+              airKeys.add(`${controlNumber}|${sampleNameStr}`);
+            }
 
             let sampleType = 'UNKNOWN';
             if (tab.toUpperCase().includes('WATER')) sampleType = 'WATER';

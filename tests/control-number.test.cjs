@@ -25,6 +25,7 @@ function load(file, dependencies = {}, globals = {}) {
 
 const mapping = load('src/utils/sheetMapping.ts');
 const workbooks = load('src/utils/workbooks.ts');
+const payload = load('src/utils/sheetPayload.ts');
 const numbers = load('src/utils/controlNumber.ts', { './sheetMapping': mapping });
 const date = '2026-10-08';
 
@@ -74,7 +75,7 @@ test('failed or invalid numbering reads throw instead of falling back to stale d
 
 test('the server includes controls on unnamed rows and merged sample groups', async () => {
   const handler = load('api/sheet-data.ts', {
-    '../src/utils/workbooks.js': workbooks,
+    '../src/utils/workbooks.js': workbooks, '../src/utils/sheetPayload.js': payload,
     './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
       get: async () => ({ data: { values: [
         ['Tracker'], ['CONTROL #', 'SAMPLE'], ['E26-1298', 'Old sample'],
@@ -138,7 +139,7 @@ test('a lone pre-filled number on a tab with no samples is still free', async ()
   const read = async (rows) => {
     let requested;
     const handler = load('api/sheet-data.ts', {
-      '../src/utils/workbooks.js': workbooks,
+      '../src/utils/workbooks.js': workbooks, '../src/utils/sheetPayload.js': payload,
       './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
         get: async (request) => { requested = request; return { data: { values: rows } }; },
       } } }) },
@@ -152,4 +153,107 @@ test('a lone pre-filled number on a tab with no samples is still free', async ()
   };
   assert.deepEqual(await read([['CONTROL #', 'SAMPLE'], ['E27-0001']]), []);
   assert.deepEqual(await read([['CONTROL #', 'SAMPLE'], ['E27-0001', 'MV01']]), ['E27-0001']);
+});
+
+const airHeaders = ['CONTROL #', 'METHOD', 'Area', 'Sample Point', 'Date Performed', 'TIME', 'PERFORMED BY', 'STATUS',
+  'REMARKS', 'Standard Plate Count', 'Standard Plate Count', 'Remarks'];
+const airTitles = [['UNILEVER AIR/PERSONNEL'], ['', '', '', 'Air Sample Monitoring'], ['', '', '', 'Actual Results']];
+
+test('air records are read from below the group headings, with both result columns kept', async () => {
+  const handler = load('api/sheet-data.ts', {
+    '../src/utils/workbooks.js': workbooks, '../src/utils/sheetPayload.js': payload,
+    './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
+      get: async () => ({ data: { values: [...airTitles, airHeaders,
+        ['A26-0001', 'AIR SAMPLE', 'COP Room', 'Corner', '08/10/2026', '2:00 PM', 'A', 'RELEASED', '', '11', '55'],
+        ['', 'AIR SAMPLE', 'Dispensary Room', 'Corner'],
+      ] } }),
+    } } }) },
+  }).default;
+  let rows;
+  await handler({ method: 'GET', query: { sheetId: 'practice', tab: mapping.getSheetTabName('AIR', undefined, new Date(2026, 0, 1)) } }, {
+    setHeader() {}, status() { return this; }, json(data) { rows = data; },
+  });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0]._rowIndex, 5);
+  assert.equal(rows[0]['Standard Plate Count'], '11');
+  assert.equal(rows[0]['Standard Plate Count (Calculated)'], '55');
+  assert.equal(rows[1]['CONTROL #'], 'A26-0001');
+});
+
+test('air submissions fill the area and point columns under one new control number', async () => {
+  let written;
+  const handler = load('api/submit.ts', {
+    '../src/utils/workbooks.js': workbooks, '../src/utils/sheetPayload.js': payload,
+    './_supabase.js': { supabase: null },
+    './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
+      get: async ({ range }) => ({ data: { values: range.endsWith('1:5') ? [...airTitles, airHeaders] : [...airTitles, airHeaders] } }),
+      batchUpdate: async ({ requestBody }) => { written = requestBody.data; return { data: {} }; },
+    } } }) },
+  }, { console: { log() {}, error() {} } }).default;
+  const items = ['Compounding Area: Center', 'Dispensary Area: Center'].map(point => ({
+    spreadsheetId: 'practice', sheetTab: 'AIR/PERSONNEL 2027', sampleType: 'AIR', sampleLogger: true,
+    controlNumber: 'A27-0001', method: 'ACTIVE', samplingPoint: point, sample: `ACTIVE - ${point}`,
+    dateSampled: '2027-01-04', timeSampled: '10:00', performedBy: 'A', status: 'ON GOING', remarks: 'ok',
+  }));
+  let status;
+  await handler({ method: 'POST', body: { bulk: true, items } }, {
+    setHeader() {}, status(code) { status = code; return this; }, json() {}, end() {},
+  });
+  assert.equal(status, 200);
+  assert.deepEqual(Array.from(written, row => row.range.split('!')[1]), ['A5:L5', 'A6:L6']);
+  assert.deepEqual(Array.from(written[0].values[0]).slice(0, 9),
+    ['A27-0001', 'ACTIVE AIR SAMPLE', 'Compounding Area', 'Center', '2027-01-04', '10:00', 'A', 'ON GOING', 'ok']);
+  assert.equal(written[1].values[0][2], 'Dispensary Area');
+});
+
+test('air numbers have four digits, continuing the sheet', () => {
+  const highest = numbers.findHighestControlNumber('AIR', ['A26-0001', 'A26-0003'], date);
+  assert.equal(numbers.generateNextControlNumber('AIR', highest, date), 'A26-0004');
+  assert.equal(numbers.generateNextControlNumber('AIR', null, '2027-01-04'), 'A27-0001');
+});
+
+test('editing an air record leaves the actual results apart from the calculated ones', async () => {
+  let written;
+  const existing = ['A26-0001', 'AIR SAMPLE', 'COP Room', 'Corner', '08/10/2026', '2:00 PM', 'A', 'ON GOING', '', '11', '55', ''];
+  const handler = load('api/submit.ts', {
+    '../src/utils/workbooks.js': workbooks, '../src/utils/sheetPayload.js': payload,
+    './_supabase.js': { supabase: null },
+    './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
+      get: async ({ range }) => ({ data: { values: range.endsWith('A5:L5') ? [existing] : [...airTitles, airHeaders, existing] } }),
+      update: async ({ requestBody }) => { written = requestBody.values; return { data: {} }; },
+    } } }) },
+  }, { console: { log() {}, error() {} } }).default;
+  const record = Object.fromEntries(payload.uniqueHeaders(airHeaders).map((header, i) => [header, existing[i] ?? '']));
+  await handler({ method: 'POST', body: { ...record, STATUS: 'RELEASED', _rowIndex: 5, isUpdate: true,
+    spreadsheetId: 'practice', sheetTab: 'AIR/PERSONNEL 2026', controlNumber: 'A26-0001' } }, {
+    setHeader() {}, status() { return this; }, json() {}, end() {},
+  });
+  assert.deepEqual(Array.from(written[0]).slice(7, 11), ['RELEASED', '', '11', '55']);
+});
+
+test('the mirror sync keeps every air row, even repeated points', async () => {
+  let saved;
+  const supabase = { from: (table) => ({
+    delete: () => ({ neq: async () => ({ error: null }) }),
+    upsert: async (rows) => { if (table === 'samples') saved = rows; return { error: null }; },
+  }) };
+  const handler = load('api/sync-sheets-to-supabase.ts', {
+    '../src/utils/workbooks.js': workbooks, '../src/utils/sheetPayload.js': payload,
+    './_supabase.js': { supabase }, './_personnel.js': { readPersonnel: async () => ({}) },
+    './_sheets.js': { getAuthClient: async () => ({}) },
+    googleapis: { google: { sheets: () => ({ spreadsheets: {
+      get: async () => ({ data: { sheets: [{ properties: { title: 'AIR/PERSONNEL 2026' } }] } }),
+      values: { get: async () => ({ data: { values: [...airTitles, airHeaders,
+        ['A26-0001', 'AIR SAMPLE', 'COP Room', 'Corner'],
+        ['', 'AIR SAMPLE', 'Dispensary Room', 'Corner'],
+        ['', 'AIR SAMPLE', 'Dispensary Room', 'Corner'],
+      ] } }) },
+    } }) } },
+  }).default;
+  await handler({ query: { spreadsheetId: 'practice' } }, { status() { return this; }, json() {} });
+  assert.deepEqual(Array.from(saved, row => [row.sample_type, row.control_number, row.sample_name]), [
+    ['AIR', 'A26-0001', 'AIR SAMPLE - COP Room: Corner'],
+    ['AIR', 'A26-0001', 'AIR SAMPLE - Dispensary Room: Corner'],
+    ['AIR', 'A26-0001', 'AIR SAMPLE - Dispensary Room: Corner (row 7)'],
+  ]);
 });

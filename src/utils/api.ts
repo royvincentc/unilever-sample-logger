@@ -335,7 +335,7 @@ export async function fetchHistoryFromSheet(): Promise<string[]> {
       if (item.sampleType === 'ENVI') tabName = `SWAB ${yearStr}`;
       if (item.sampleType === 'WATER') tabName = `WATER ${yearStr}`;
       if (item.sampleType === 'RawMats') tabName = `RM,FG,SFG ${yearStr}`;
-      if (item.sampleType === 'AIR') tabName = `AIR ${yearStr}`;
+      if (item.sampleType === 'AIR') tabName = `AIR/PERSONNEL ${yearStr}`;
       
       if (!tabGroups.has(tabName)) tabGroups.set(tabName, []);
       tabGroups.get(tabName)!.push(item);
