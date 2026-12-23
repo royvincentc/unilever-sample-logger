@@ -17,6 +17,7 @@ function load(file, dependencies = {}, globals = {}) {
   return exports;
 }
 const api = load('api/_personnel.ts');
+const workbooks = load('src/utils/workbooks.ts', {});
 
 function sheetFixture({ range = false, missing = false, tables = false, tableOffset = 0, official = false } = {}) {
   const sourceReads = [];
@@ -130,7 +131,7 @@ test('the Sheets import publishes dropdowns for the dashboard without requiring 
     values: { get: async request => request.range.includes('!') ? sheets.spreadsheets.values.get(request) : { data: {} } },
   } };
   class Clock extends Date { constructor() { super('2026-11-25T00:00:00Z'); } }
-  const dependencies = { './_personnel.js': api, './_supabase.js': { supabase } };
+  const dependencies = { './_personnel.js': api, './_supabase.js': { supabase }, '../src/utils/workbooks.js': workbooks };
   const sync = load('api/sync-sheets-to-supabase.ts', {
     ...dependencies, './_sheets.js': { getAuthClient: async () => ({}) },
     googleapis: { google: { sheets: () => sheetsWithEmptyTabs } },

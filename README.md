@@ -95,6 +95,7 @@ Vite proxies API requests to port 3000. Live integrations require approved devel
 ### Configuration
 
 - Review [`.env.example`](.env.example), [the Sheets credential helper](api/_sheets.ts), and [the collaboration setup guide](docs/COLLABORATION_HANDOFF.md).
+- Production uses one workbook per sample year, listed in `src/utils/workbooks.ts`. The year in the tab name picks the workbook, so earlier years stay in their own files. To add a year, add its workbook there and share it with the service account as an editor.
 - Sheets access uses server-only `GCP_CREDENTIALS_JSON` or `GOOGLE_CREDENTIALS` containing service-account JSON. The development spreadsheet must grant that account the required access.
 - Firebase project configuration is currently in [`src/utils/firebase.ts`](src/utils/firebase.ts). Review it before running an independent deployment.
 - Shared resources require database migrations, Google OAuth, workspace settings, and separate Drive configuration as described in the collaboration guide.

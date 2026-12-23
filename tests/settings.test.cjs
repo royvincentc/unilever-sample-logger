@@ -27,7 +27,8 @@ function loadModule(file, dependencies, globals = {}) {
   return exports;
 }
 
-const constants = loadModule('src/data/constants.ts', {});
+const workbooks = loadModule('src/utils/workbooks.ts', {});
+const constants = loadModule('src/data/constants.ts', { '../utils/workbooks': workbooks });
 const sampleData = loadModule('src/data/sampleData.ts', {});
 const { defaultSampleCatalog, getEnviCatalogGroups, validateSampleCatalog } = loadModule('src/data/sampleCatalog.ts', {
   './constants.js': constants,
@@ -125,6 +126,7 @@ function mockSheetsSubmit() {
   const writes = [];
   const handler = loadModule('api/submit.ts', {
     '../src/utils/sheetPayload.js': payloadMapping,
+    '../src/utils/workbooks.js': workbooks,
     './_supabase.js': { supabase: null },
     './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
       get: async ({ range }) => ({ data: { values: range.endsWith('1:5') ? [headers] : [

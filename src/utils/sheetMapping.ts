@@ -1,5 +1,13 @@
 import type { SampleType } from '../types';
 
+const FIRST_SHEET_YEAR = 2026;
+
+/** Years that have tabs, newest first. */
+export function getSheetYears(now = new Date()): number[] {
+  const latest = Math.max(now.getFullYear(), FIRST_SHEET_YEAR);
+  return Array.from({ length: latest - FIRST_SHEET_YEAR + 1 }, (_, i) => latest - i);
+}
+
 /**
  * Get the sheet tab name for a given sample type and optional subtype.
  * Subtype is used to distinguish between RM and SFG/FG for RawMats.

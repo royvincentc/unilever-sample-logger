@@ -8,6 +8,7 @@ import Header from '../components/Layout/Header';
 import CustomSelect from '../components/ui/CustomSelect';
 import MultiSelect from '../components/ui/MultiSelect';
 import { fetchLiveSheetData } from '../utils/api';
+import { getSheetYears } from '../utils/sheetMapping';
 import Pagination from '../components/ui/Pagination';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
@@ -213,7 +214,7 @@ export default function Logbook() {
     setLoading(true);
     setError(null);
     try {
-      const sheets = ['SWAB 2026', 'WATER 2026', 'RM,FG,SFG 2026', 'AIR 2026'];
+      const sheets = getSheetYears().flatMap(year => ['SWAB', 'WATER', 'RM,FG,SFG', 'AIR'].map(name => `${name} ${year}`));
       const allData = await Promise.all(
         sheets.map(tab => fetchLiveSheetData(tab, forceRefresh).then(rows => rows.map(r => ({ ...r, __sheetName: tab }))))
       );

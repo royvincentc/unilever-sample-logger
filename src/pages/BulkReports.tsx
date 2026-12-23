@@ -8,12 +8,12 @@ import Button from '../components/ui/Button';
 import { useToast } from '../components/ui/Toast';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { fetchLiveSheetData, fetchMicRows } from '../utils/api';
-import { getSheetTabName } from '../utils/sheetMapping';
+import { getSheetTabName, getSheetYears } from '../utils/sheetMapping';
 import { generateDocxReport } from '../utils/report';
 import { getRowControl, compareControlNumbers } from '../utils/controlNumbers';
 import type { SampleType } from '../types';
 
-const TAB_LABELS: Record<string, string> = { ENVI: 'SWAB 2026', WATER: 'WATER 2026', RawMats: 'RM,FG,SFG 2026', AIR: 'AIR 2026' };
+const TYPES = ['ENVI', 'WATER', 'RawMats', 'AIR'];
 
 interface ReportRow { id: number; control: string; pageNumber: string; requestedBy: string; selected: boolean }
 
@@ -23,7 +23,11 @@ const newRow = (): ReportRow => ({ id: nextId++, control: '', pageNumber: '', re
 export default function BulkReports() {
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab') || '';
-  const tab = tabParam in TAB_LABELS ? tabParam : 'RawMats';
+  const tab = TYPES.includes(tabParam) ? tabParam : 'RawMats';
+  const years = getSheetYears();
+  const yearParam = Number(searchParams.get('year'));
+  const year = years.includes(yearParam) ? yearParam : years[0];
+  const sheetTab = getSheetTabName(tab as SampleType, undefined, new Date(year, 0, 1));
   const isOnline = useOnlineStatus();
   const { showToast } = useToast();
 
@@ -38,11 +42,11 @@ export default function BulkReports() {
     if (!isOnline) { setError('You are currently offline.'); return; }
     setLoading(true);
     setError(null);
-    fetchLiveSheetData(getSheetTabName(tab as SampleType))
+    fetchLiveSheetData(sheetTab)
       .then(data => setRecords(data || []))
       .catch(err => setError(err.message || 'Failed to fetch data from the live sheet.'))
       .finally(() => setLoading(false));
-  }, [tab, isOnline]);
+  }, [sheetTab, isOnline]);
 
   const byControl = useMemo(() => {
     const map = new Map<string, any>();
@@ -106,11 +110,11 @@ export default function BulkReports() {
       <div className="lab-page-content flex-1 px-4 lg:px-8 py-6 max-w-[1200px] mx-auto w-full flex flex-col">
         <PageIntro
           title="Multiple Report Generation"
-          description={`Add control numbers from ${TAB_LABELS[tab]}, then generate their reports at once. Tick rows to generate only those; with none ticked, every added row is generated.`}
+          description={`Add control numbers from ${sheetTab}, then generate their reports at once. Tick rows to generate only those; with none ticked, every added row is generated.`}
           kind="envi"
         />
 
-        <Link to={`/results?tab=${tab}`} className="ul-btn ul-btn--ghost gap-2 text-sm font-bold self-start mb-4">
+        <Link to={`/results?tab=${tab}&year=${year}`} className="ul-btn ul-btn--ghost gap-2 text-sm font-bold self-start mb-4">
           <ArrowLeft className="w-4 h-4" /> Back to reports
         </Link>
 

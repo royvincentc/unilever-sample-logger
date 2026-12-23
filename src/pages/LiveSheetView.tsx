@@ -11,21 +11,27 @@ import { useStickyHeader } from '../hooks/useStickyHeader';
 import { getSettings } from '../utils/auth';
 import { updateSheetRow, fetchSheetSchema } from '../utils/api';
 import { listenToLiveSheetSettings, saveLiveSheetSettings } from '../utils/db';
+import { getSheetYears } from '../utils/sheetMapping';
+import SheetYearSelect from '../components/ui/SheetYearSelect';
 import { useDebounce } from '../hooks/useDebounce';
 
 // 5 minutes in milliseconds
 const PASSWORD_VALIDITY_MS = 5 * 60 * 1000;
 const EDITOR_PASSWORD = 'admin'; // Default password
 
-const TABS = [
-  { id: 'SWAB 2026', label: 'ENVI 2026' },
-  { id: 'WATER 2026', label: 'WATER 2026' },
-  { id: 'RM,FG,SFG 2026', label: 'RM,SFG,FG 2026' },
-  { id: 'AIR 2026', label: 'AIR 2026' }
+const SOURCES = [
+  { name: 'SWAB', label: 'ENVI' },
+  { name: 'WATER', label: 'WATER' },
+  { name: 'RM,FG,SFG', label: 'RM,SFG,FG' },
+  { name: 'AIR', label: 'AIR' }
 ];
 
 export default function LiveSheetView() {
-  const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const [source, setSource] = useState(SOURCES[0].name);
+  const [year, setYear] = useState(() => getSheetYears()[0]);
+  const activeTab = `${source} ${year}`;
+  // Column layout is shared across years, so it stays under the original 2026 keys.
+  const layoutKey = `${source} 2026`;
   const [data, setData] = useState<any[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -76,7 +82,7 @@ export default function LiveSheetView() {
 
   // Sync settings with Firebase
   useEffect(() => {
-    const unsubscribe = listenToLiveSheetSettings(activeTab, (settings) => {
+    const unsubscribe = listenToLiveSheetSettings(layoutKey, (settings) => {
       if (settings) {
         setHiddenColumns(new Set(settings.hiddenColumns || []));
         setFrozenColumns(new Set(settings.frozenColumns || []));
@@ -84,15 +90,15 @@ export default function LiveSheetView() {
         setHiddenColumns(new Set());
         // Default freeze logic if no settings found
         const defaults = new Set<string>();
-        if (activeTab === 'SWAB 2026') { defaults.add('CONTROL #'); defaults.add('SAMPLE'); }
-        else if (activeTab === 'WATER 2026') { defaults.add('CONTROL #'); defaults.add('WATER SOURCE'); }
-        else if (activeTab === 'RM,FG,SFG 2026') { defaults.add('CONTROL #'); defaults.add('BATCH #'); }
+        if (source === 'SWAB') { defaults.add('CONTROL #'); defaults.add('SAMPLE'); }
+        else if (source === 'WATER') { defaults.add('CONTROL #'); defaults.add('WATER SOURCE'); }
+        else if (source === 'RM,FG,SFG') { defaults.add('CONTROL #'); defaults.add('BATCH #'); }
         else { defaults.add('CONTROL #'); }
         setFrozenColumns(defaults);
       }
     });
     return () => unsubscribe();
-  }, [activeTab]);
+  }, [layoutKey]);
 
   const toggleColumnSetting = async (col: string, type: 'hidden' | 'frozen') => {
     let newHidden = new Set(hiddenColumns);
@@ -109,7 +115,7 @@ export default function LiveSheetView() {
     }
 
     try {
-      await saveLiveSheetSettings(activeTab, {
+      await saveLiveSheetSettings(layoutKey, {
         hiddenColumns: Array.from(newHidden),
         frozenColumns: Array.from(newFrozen)
       });
@@ -335,15 +341,16 @@ export default function LiveSheetView() {
         {/* Tabs & Controls Bar */}
         <div className="ul-page-live__bar p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
-            {TABS.map(tab => (
+            {SOURCES.map(({ name, label }) => (
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className="ul-chip px-4 py-2 text-xs font-bold whitespace-nowrap" aria-pressed={activeTab === tab.id}
+                key={name}
+                onClick={() => setSource(name)}
+                className="ul-chip px-4 py-2 text-xs font-bold whitespace-nowrap" aria-pressed={source === name}
               >
-                {tab.label}
+                {label} {year}
               </button>
             ))}
+            <SheetYearSelect value={year} onChange={setYear} />
           </div>
 
           <div className="flex items-center gap-3">
@@ -528,7 +535,7 @@ export default function LiveSheetView() {
                 const analyzedByField = findValue(['ANALYZED BY']);
                 const statusField = findValue(['STATUS']);
 
-                const isWaterOrRM = activeTab === 'WATER 2026' || activeTab === 'RM,FG,SFG 2026';
+                const isWaterOrRM = source === 'WATER' || source === 'RM,FG,SFG';
 
                 return (
                   <div 

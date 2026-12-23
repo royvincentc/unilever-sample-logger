@@ -253,7 +253,7 @@ import { getHistory, updateHistory } from './db';
  * Fetch live data from Google Sheets to sync "RELEASED" statuses back to local DB.
  * Returns an array of updated entry IDs.
  */
-import { getSheetTabName } from './sheetMapping';
+import { getSheetTabName, getSheetYears } from './sheetMapping';
 
 export async function fetchActiveIncubationsFromSheet(): Promise<any[]> {
   const settings = getSettings();
@@ -262,8 +262,10 @@ export async function fetchActiveIncubationsFromSheet(): Promise<any[]> {
   const types: SampleType[] = ['ENVI', 'WATER', 'RawMats', 'AIR'];
   const activeIncubations: any[] = [];
 
-  for (const sampleType of types) {
-    const tabName = getSheetTabName(sampleType);
+  // Include last year: samples from late December are still incubating in January.
+  const years = getSheetYears().slice(0, 2);
+  for (const { sampleType, tabName } of types.flatMap(sampleType => years.map(year =>
+    ({ sampleType, tabName: getSheetTabName(sampleType, undefined, new Date(year, 0, 1)) })))) {
     try {
       // Point directly to Supabase to make Incubations and Calendar lightning fast!
       const dataRows = await fetchLiveSheetData(tabName);

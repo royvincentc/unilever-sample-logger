@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getSheetsClient } from './_sheets.js';
+import { workbookFor } from '../src/utils/workbooks.js';
 
 /**
  * Vercel Serverless Function to fetch live data from a Google Sheet tab.
@@ -39,7 +40,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     
     const range = schemaOnly === 'true' ? `'${tab}'!1:5` : `'${tab}'!A:AZ`;
     const response = await sheets.spreadsheets.values.get({
-      spreadsheetId: sheetId,
+      spreadsheetId: workbookFor(sheetId, tab),
       range, 
     });
 
@@ -77,7 +78,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const controlNumbers = rows.slice(headerRowIndex + 1)
         .map(row => String(row[controlIndex] ?? '').trim())
         .filter(Boolean);
-      return res.status(200).json({ controlNumbers });
+      // A new year's tab ships with its first number pre-filled (e.g. E27-0001).
+      // Until any sample is logged, that number is still free.
+      const unusedSeed = controlNumbers.length === 1 && /-0*1$/.test(controlNumbers[0]) &&
+        !rows.slice(headerRowIndex + 1).some(row => headers.some((h: any, i: number) =>
+          /^(SAMPLE|SAMPLE NAME|SAMPLE DESCRIPTION|WATER SOURCE|SAMPLING POINT|POINT)$/i.test(String(h).trim()) &&
+          String(row[i] ?? '').trim() !== ''));
+      return res.status(200).json({ controlNumbers: unusedSeed ? [] : controlNumbers });
     }
 
     const controlHeader = headers.find((h: any) => typeof h === 'string' && (h.toUpperCase().includes('CONTROL') || h.toUpperCase().includes('SAMPLE')));

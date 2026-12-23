@@ -312,7 +312,7 @@ export async function getHighestControlNumberFromSheets(
   dateStr: string,
   subType?: string
 ): Promise<string | null> {
-  const currentTab = getSheetTabName(sampleType, subType);
+  const currentTab = getSheetTabName(sampleType, subType, new Date(dateStr));
   const highestCurrent = await getHighestControlNumberFromSheet(currentTab, sampleType);
   if (highestCurrent) return highestCurrent;
   

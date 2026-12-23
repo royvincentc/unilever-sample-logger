@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import PizZip from 'pizzip';
 import { getSheetsClient } from './_sheets.js';
+import { workbookFor } from '../src/utils/workbooks.js';
 
 /**
  * Replaces the header table values in header1.xml
@@ -234,7 +235,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Fetch data from Google Sheets
     const sheets = await getSheetsClient();
     const response = await sheets.spreadsheets.values.get({
-      spreadsheetId,
+      spreadsheetId: workbookFor(spreadsheetId, sheetTab),
       range: `'${sheetTab}'!A:AZ`,
     });
     
