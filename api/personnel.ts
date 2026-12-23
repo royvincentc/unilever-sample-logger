@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getSheetsClient } from './_sheets.js';
 import { readPersonnel } from './_personnel.js';
 import { supabase } from './_supabase.js';
+import { workbookFor } from '../src/utils/workbooks.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -10,15 +11,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (typeof sheetId !== 'string' || !/^[\w-]+$/.test(sheetId) || typeof year !== 'string' || !/^20\d{2}$/.test(year)) {
     return res.status(400).json({ error: 'A valid sheetId and year are required.' });
   }
+  const workbookId = workbookFor(sheetId, year);
   try {
     if (req.query.published === '1') {
       if (!supabase) return res.status(204).end();
       const { data, error } = await supabase.from('sheet_personnel').select('lists, synced_at')
-        .eq('spreadsheet_id', sheetId).eq('year', year).maybeSingle();
+        .eq('spreadsheet_id', workbookId).eq('year', year).maybeSingle();
       if (error) throw error;
       return data ? res.status(200).json({ lists: data.lists, syncedAt: data.synced_at }) : res.status(204).end();
     }
-    const lists = await readPersonnel(await getSheetsClient(), sheetId, year);
+    const lists = await readPersonnel(await getSheetsClient(), workbookId, year);
     return res.status(200).json({ lists, syncedAt: Date.now() });
   } catch (error) {
     console.error('Personnel sync failed:', error);

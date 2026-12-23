@@ -36,15 +36,18 @@ export function generateNextControlNumber(
   dateStr: string
 ): string {
   const year = getYearShort(dateStr);
+  // From 2027 the swab and water sheets number with four digits (E27-0001).
+  const width = (sampleType === 'ENVI' || sampleType === 'WATER') && Number(year) >= 27 ? 4 : 3;
+  const first = '1'.padStart(width, '0');
   
   if (!previousControlNumber) {
     // First entry
     switch (sampleType) {
-      case 'ENVI': return `E${year}-001`;
-      case 'WATER': return `W${year}-001`;
-      case 'RawMats': return `${year}-001`;
-      case 'AIR': return `A${year}-001`;
-      default: return `C${year}-001`;
+      case 'ENVI': return `E${year}-${first}`;
+      case 'WATER': return `W${year}-${first}`;
+      case 'RawMats': return `${year}-${first}`;
+      case 'AIR': return `A${year}-${first}`;
+      default: return `C${year}-${first}`;
     }
   }
   
@@ -52,7 +55,7 @@ export function generateNextControlNumber(
   const parts = previousControlNumber.split('-');
   const lastNum = parseInt(parts[parts.length - 1], 10) || 0;
   const nextNum = lastNum + 1;
-  const padded = String(nextNum).padStart(3, '0');
+  const padded = String(nextNum).padStart(width, '0');
   
   switch (sampleType) {
     case 'ENVI': return `E${year}-${padded}`;

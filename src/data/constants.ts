@@ -1,4 +1,5 @@
 import type { SampleStatus } from '../types';
+import { isOfficialWorkbook, OFFICIAL_WORKBOOKS } from '../utils/workbooks';
 
 // ===== MONTH ABBREVIATIONS =====
 export const MONTH_ABBR = [
@@ -78,7 +79,7 @@ export const RAWMATS_SOURCES = [
 ] as const;
 
 export const DEFAULT_SETTINGS = {
-  spreadsheetId: '1yfoeCEFrL6AYftrmjcuAqsWU6Pu2bZ_mahaUvs9TzbI',
+  spreadsheetId: OFFICIAL_WORKBOOKS[2026],
   theme: 'system' as const,
   authMode: 'password' as const,
   pin: '09062025',
@@ -87,13 +88,14 @@ export const DEFAULT_SETTINGS = {
 
 export const SPREADSHEETS = {
   practice: '12GkLM06FaO9Qn_E4TDQp852nUvf53mxl6nUI9C9GEdc',
-  official: '1yfoeCEFrL6AYftrmjcuAqsWU6Pu2bZ_mahaUvs9TzbI'
+  // Stands for "production": the server swaps in the workbook for each tab's year.
+  official: OFFICIAL_WORKBOOKS[2026]
 };
 
 // Older installations saved this official workbook, which has monthly tabs.
 // The current app uses annual tabs in the replacement official workbook.
 export function resolveSpreadsheetId(spreadsheetId: string): string {
-  return spreadsheetId === '1-pGOoxmZw4qCfK3KnjeRvbK_VbfEAZJUn7GjI01hkXc'
+  return spreadsheetId === '1-pGOoxmZw4qCfK3KnjeRvbK_VbfEAZJUn7GjI01hkXc' || isOfficialWorkbook(spreadsheetId)
     ? SPREADSHEETS.official
     : spreadsheetId;
 }

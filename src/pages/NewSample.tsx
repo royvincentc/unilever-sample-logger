@@ -89,7 +89,7 @@ export default function NewSample({ onQueueUpdate }: NewSampleProps) {
     try {
       const { spreadsheetId } = getSettings();
       const subType = sampleType === 'RawMats' ? (formData as RawMatsFormData).type : undefined;
-      const sheetTab = getSheetTabName(sampleType, subType, sampleType === 'ENVI' ? new Date(formData.dateSampled) : undefined);
+      const sheetTab = getSheetTabName(sampleType, subType, new Date(formData.dateSampled));
       const endpoint = sampleType === 'ENVI' ? 'envi' : sampleType === 'WATER' ? 'water' : sampleType === 'AIR' ? 'air' : 'rawmats';
 
       // For WATER, RawMats, and AIR: one sheet read returns both the incomplete row
@@ -213,7 +213,7 @@ export default function NewSample({ onQueueUpdate }: NewSampleProps) {
             sampleLogger: true,
             spreadsheetId,
             controlNumber: sharedControlNumber,
-            sheetTab: getSheetTabName(sampleType, sampleType === 'RawMats' ? (item.formData as any).type : undefined, sampleType === 'ENVI' ? new Date(item.formData.dateSampled) : undefined),
+            sheetTab: getSheetTabName(sampleType, sampleType === 'RawMats' ? (item.formData as any).type : undefined, new Date(item.formData.dateSampled)),
             sampleType,
             isUpdate: false,
             sample: item.sampleName,
@@ -227,7 +227,7 @@ export default function NewSample({ onQueueUpdate }: NewSampleProps) {
       }
 
       const endpoint = sampleType === 'ENVI' ? 'envi' : sampleType === 'AIR' ? 'air' : 'water';
-      const sheetTab = getSheetTabName(sampleType, undefined, sampleType === 'ENVI' ? new Date(items[0].formData.dateSampled) : undefined);
+      const sheetTab = getSheetTabName(sampleType, undefined, new Date(items[0].formData.dateSampled));
       
       const bulkPayloads = items.map(item => ({
         ...(item.formData as unknown as Record<string, unknown>),
@@ -335,7 +335,7 @@ export default function NewSample({ onQueueUpdate }: NewSampleProps) {
     let sharedControlNumber: string;
 
     if (isOnline) {
-      const { incompleteControlNumber, highestControlNumber } = await analyseSheetForSubmission('AIR', getSheetTabName('AIR'));
+      const { incompleteControlNumber, highestControlNumber } = await analyseSheetForSubmission('AIR', getSheetTabName('AIR', undefined, new Date(data.dateSampled)));
       sharedControlNumber = incompleteControlNumber || generateNextControlNumber('AIR', highestControlNumber, data.dateSampled);
       
       const items = data.samplingPoints.map(point => ({

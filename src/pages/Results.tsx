@@ -9,8 +9,9 @@ import {
 } from 'lucide-react';
 import Header from '../components/Layout/Header';
 import { fetchLiveSheetData, fetchSheetSchema, fetchMicRows } from '../utils/api';
+import SheetYearSelect from '../components/ui/SheetYearSelect';
 import { updateSheetRow } from '../utils/api';
-import { getSheetTabName } from '../utils/sheetMapping';
+import { getSheetTabName, getSheetYears } from '../utils/sheetMapping';
 import Pagination from '../components/ui/Pagination';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { useStickyHeader } from '../hooks/useStickyHeader';
@@ -25,17 +26,21 @@ import { useDebounce } from '../hooks/useDebounce';
 
 type TabOption = 'ENVI' | 'WATER' | 'RawMats' | 'AIR';
 
-const TABS: { id: TabOption; label: string }[] = [
-  { id: 'ENVI', label: 'SWAB 2026' },
-  { id: 'WATER', label: 'WATER 2026' },
-  { id: 'RawMats', label: 'RM,FG,SFG 2026' },
-  { id: 'AIR', label: 'AIR 2026' },
-];
+const TABS: TabOption[] = ['ENVI', 'WATER', 'RawMats', 'AIR'];
+
+const yearTab = (type: TabOption, year: number) => getSheetTabName(type, undefined, new Date(year, 0, 1));
 
 export default function Results() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedTab, setSelectedTab] = useState<TabOption>((searchParams.get('tab') as TabOption) || 'ENVI');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
+  const [year, setYear] = useState(() => {
+    const years = getSheetYears();
+    // A link back from bulk reports names the year; a control number implies it.
+    const wanted = Number(searchParams.get('year'))
+      || 2000 + Number(searchParams.get('search')?.match(/^[A-Z]?(\d{2})-/i)?.[1]);
+    return years.includes(wanted) ? wanted : years[0];
+  });
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [data, setData] = useState<any[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
@@ -76,7 +81,7 @@ export default function Results() {
 
   useEffect(() => {
     const tab = searchParams.get('tab') as TabOption;
-    if (tab && TABS.some(t => t.id === tab)) {
+    if (tab && TABS.includes(tab as TabOption)) {
       setSelectedTab(tab);
     }
     const search = searchParams.get('search');
@@ -200,7 +205,7 @@ export default function Results() {
 
   useEffect(() => {
     loadData(selectedTab);
-  }, [selectedTab]);
+  }, [selectedTab, year]);
 
   const loadData = async (type: TabOption) => {
     if (!isOnline) {
@@ -214,7 +219,7 @@ export default function Results() {
     setHeaders([]);
     
     try {
-      const sheetTab = getSheetTabName(type as SampleType);
+      const sheetTab = yearTab(type, year);
       const rowsPromise = fetchLiveSheetData(sheetTab);
       const schemaPromise = fetchSheetSchema(sheetTab);
       
@@ -262,7 +267,7 @@ export default function Results() {
 
     setIsSaving(true);
     try {
-      const sheetTab = getSheetTabName(selectedTab as SampleType);
+      const sheetTab = yearTab(selectedTab, year);
       // We only send the changes? Or we can send the whole row.
       // updateSheetRow matches the exact header names and updates them.
       const res = await updateSheetRow(sheetTab, controlNumber, editForm);
@@ -378,7 +383,8 @@ export default function Results() {
         <PageIntro title="Results & reports" description="Review readings, update records, and generate reports from your lab data." kind="envi" />
         
         <div role="group" aria-label="Report source" className="ul-seg mb-6">
-          {TABS.map(tab => {
+          {TABS.map(id => {
+            const tab = { id, label: yearTab(id, year) };
             const isActive = selectedTab === tab.id;
             let bgAccent = 'ul-cat--envi';
             if (tab.id === 'WATER') bgAccent = 'ul-cat--water';
@@ -410,10 +416,14 @@ export default function Results() {
           })}
         </div>
 
+        <div className="mb-6 self-start empty:hidden">
+          <SheetYearSelect value={year} onChange={setYear} />
+        </div>
+
         {/* Warning Note */}
         <div role="note" className="ul-alert ul-alert--warning mb-6 flex items-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-          <span><strong>Note:</strong> Generate Automated File Report for Swab 2026, Water 2026, and AIR 2026 is under construction.</span>
+          <span><strong>Note:</strong> Generate Automated File Report for Swab {year}, Water {year}, and AIR {year} is under construction.</span>
         </div>
 
         {/* Toolbar */}
@@ -493,7 +503,7 @@ export default function Results() {
           
           <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
             <Link
-              to={`/results/bulk?tab=${selectedTab}`}
+              to={`/results/bulk?tab=${selectedTab}&year=${year}`}
               className="ul-btn ul-btn--primary gap-2 text-sm font-bold w-full md:w-auto"
             >
               <Files className="w-4 h-4" />

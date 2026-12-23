@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getSheetsClient } from './_sheets.js';
 import { supabase } from './_supabase.js';
 import { mapSampleColumns, renamedRawReceiverColumn, resolveColumn, SAMPLE_IDENTITY_HEADERS, sheetColumnLetter, updateRawReceiverOverrides, validateSheetOverrides } from '../src/utils/sheetPayload.js';
+import { workbookFor } from '../src/utils/workbooks.js';
 
 /**
  * Vercel Serverless Function to append or update a row in Google Sheets.
@@ -43,12 +44,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const basePayload = items[0];
     if (!basePayload) return res.status(400).json({ error: 'No samples to submit.' });
     
-    const { spreadsheetId, sheetTab, controlNumber, isUpdate, sampleType } = basePayload;
+    const { spreadsheetId: requestedId, sheetTab, controlNumber, isUpdate, sampleType } = basePayload;
 
-    if (!spreadsheetId || !sheetTab || !controlNumber) {
+    if (!requestedId || !sheetTab || !controlNumber) {
       return res.status(400).json({ error: 'Missing required metadata fields (spreadsheetId, sheetTab, controlNumber)' });
     }
 
+    const spreadsheetId = workbookFor(String(requestedId), String(sheetTab));
     const sheets = await getSheetsClient();
     
     const headerResponse = await sheets.spreadsheets.values.get({
@@ -78,7 +80,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const error = validateSheetOverrides(overrides, headers, sampleType);
       if (error) return res.status(422).json({ error });
       if (items.some(item => !item || item.sampleLogger !== true || item.sampleType !== sampleType ||
-          item.sheetTab !== sheetTab || item.spreadsheetId !== spreadsheetId || item.controlNumber !== controlNumber)) {
+          item.sheetTab !== sheetTab || item.spreadsheetId !== requestedId || item.controlNumber !== controlNumber)) {
         return res.status(400).json({ error: 'Samples in a batch must share a destination and control number.' });
       }
     }

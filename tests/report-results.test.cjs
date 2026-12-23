@@ -122,6 +122,7 @@ for (const calculated of ['<10 cfu/g', '450 cfu/g', '']) {
   test(`History download uses calculated columns even when they contain ${JSON.stringify(calculated)}`, async () => {
     const handler = load('api/generate-report.ts', {
       fs, path, pizzip: PizZip,
+      '../src/utils/workbooks.js': load('src/utils/workbooks.ts', {}),
       './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
         get: async () => ({ data: { values: [
           ['CONTROL #', 'SAMPLE', '(S) Aerobic Plate Count', '(S) Yeast and Molds',

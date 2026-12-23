@@ -24,6 +24,7 @@ function load(file, dependencies = {}, globals = {}) {
 }
 
 const mapping = load('src/utils/sheetMapping.ts');
+const workbooks = load('src/utils/workbooks.ts');
 const numbers = load('src/utils/controlNumber.ts', { './sheetMapping': mapping });
 const date = '2026-10-08';
 
@@ -73,6 +74,7 @@ test('failed or invalid numbering reads throw instead of falling back to stale d
 
 test('the server includes controls on unnamed rows and merged sample groups', async () => {
   const handler = load('api/sheet-data.ts', {
+    '../src/utils/workbooks.js': workbooks,
     './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
       get: async () => ({ data: { values: [
         ['Tracker'], ['CONTROL #', 'SAMPLE'], ['E26-1298', 'Old sample'],
@@ -110,4 +112,44 @@ test('the ENVI submission lookup bypasses the mirror and propagates read failure
   assert.equal(await db.getHighestControlNumberForSubmission('ENVI', date, true), 'E26-1306');
   fail = true;
   await assert.rejects(db.getHighestControlNumberForSubmission('ENVI', date, true), /Sheet unavailable/);
+});
+
+test('swab and water numbers have four digits from 2027, matching the pre-filled sheets', () => {
+  assert.equal(numbers.generateNextControlNumber('ENVI', null, '2027-01-04'), 'E27-0001');
+  assert.equal(numbers.generateNextControlNumber('WATER', null, '2027-01-04'), 'W27-0001');
+  assert.equal(numbers.generateNextControlNumber('ENVI', 'E27-0009', '2027-01-04'), 'E27-0010');
+  assert.equal(numbers.generateNextControlNumber('RawMats', null, '2027-01-04'), '27-001');
+  assert.equal(numbers.generateNextControlNumber('WATER', 'W26-009', '2026-12-31'), 'W26-010');
+});
+
+test('each year keeps its own official workbook; other IDs are left alone', () => {
+  const { OFFICIAL_WORKBOOKS: books, workbookFor } = workbooks;
+  for (const selected of [books[2026], books[2027]]) {
+    assert.equal(workbookFor(selected, 'SWAB 2026'), books[2026]);
+    assert.equal(workbookFor(selected, 'RM,FG,SFG 2027'), books[2027]);
+    assert.equal(workbookFor(selected, 2027), books[2027]);
+    assert.equal(workbookFor(selected, 'MIC', new Date('2026-12-31T15:59:00Z')), books[2026]);
+    assert.equal(workbookFor(selected, 'MIC', new Date('2026-12-31T16:00:00Z')), books[2027]);
+  }
+  assert.equal(workbookFor('custom-workbook', 'SWAB 2027'), 'custom-workbook');
+});
+
+test('a lone pre-filled number on a tab with no samples is still free', async () => {
+  const read = async (rows) => {
+    let requested;
+    const handler = load('api/sheet-data.ts', {
+      '../src/utils/workbooks.js': workbooks,
+      './_sheets.js': { getSheetsClient: async () => ({ spreadsheets: { values: {
+        get: async (request) => { requested = request; return { data: { values: rows } }; },
+      } } }) },
+    }).default;
+    let body;
+    await handler({ method: 'GET', query: { sheetId: workbooks.OFFICIAL_WORKBOOKS[2026], tab: 'SWAB 2027', controlNumbersOnly: 'true' } }, {
+      setHeader() {}, status() { return this; }, json(data) { body = data; },
+    });
+    assert.equal(requested.spreadsheetId, workbooks.OFFICIAL_WORKBOOKS[2027]);
+    return Array.from(body.controlNumbers);
+  };
+  assert.deepEqual(await read([['CONTROL #', 'SAMPLE'], ['E27-0001']]), []);
+  assert.deepEqual(await read([['CONTROL #', 'SAMPLE'], ['E27-0001', 'MV01']]), ['E27-0001']);
 });
